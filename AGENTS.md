@@ -4,7 +4,7 @@
 
 ## 目录结构
 
-- `zsh/`, `git/`, `ssh/`, `config/`, `claude/`, `codex/`, `klaude/` -- stow 包，目录结构镜像 `$HOME`。执行 `cd ~/code/dotfiles && stow --no-folding -t ~ zsh git config ssh claude codex klaude` 创建 symlink。Ghostty 自定义主题在 `config/.config/ghostty/themes/` 中。
+- `zsh/`, `git/`, `ssh/`, `config/`, `claude/`, `codex/`, `gemini/`, `klaude/` -- stow 包，目录结构镜像 `$HOME`。执行 `cd ~/code/dotfiles && stow --no-folding -t ~ zsh git config ssh claude codex gemini klaude` 创建 symlink。Ghostty 自定义主题在 `config/.config/ghostty/themes/` 中。
 - `omz-custom/` -- oh-my-zsh 自定义主题 (`jj.zsh-theme`)，由 `scripts/setup-omz.sh` 链接到 `~/.oh-my-zsh/custom/themes/`。
 - `themes/` -- 自定义主题。`themes/vscode-blue-light/` 存放 VSCode 主题源文件和 vsix。
 - `Brewfile` -- 所有 Homebrew formulae、cask 和字体。
@@ -34,7 +34,7 @@
 
 - 配置文件放 stow 包里，文档和手动步骤放 `docs/`。
 - 密钥、API key、token 不入库。放在 `~/.zshenv.secret`（被 `.zshrc` source）。
-- Agent 配置维护 Klaude、Claude Code，以及 Codex 的共享指令入口。`claude/.claude/CLAUDE.md` 是 Claude / Codex 的唯一共享指令源；`codex/.codex/AGENTS.md` 链接到它。Claude 的 `settings.json` 与生成 hook 不入库，Klaude 仅维护无凭证配置，认证文件不入库。
+- Agent 配置维护 Klaude、Claude Code，以及 Codex / Gemini（Antigravity）的共享指令入口。`claude/.claude/CLAUDE.md` 是 Claude / Codex / Gemini 的唯一共享指令源；`codex/.codex/AGENTS.md`、`gemini/.gemini/AGENTS.md` 与 `gemini/.gemini/config/AGENTS.md` 均链接到它。`gemini/.gemini/config/rules/` 维护 Antigravity 全局规则（当前含 `lark-whiteboard-style.md`）；`20261203-002-gemini-shared-skills-and-rules` 将 `~/.gemini/config/skills` 链接到 `~/.agents/skills`，并同步规则到已存在的 T3 Code Antigravity 隔离目录。Claude 的 `settings.json` 与生成 hook 不入库，Klaude 仅维护无凭证配置，认证文件不入库。
 - 新增配置时同步更新 `docs/setup-guide.md`。
 - VSCode 配置由其自带的 Settings Sync 管理，不在这里维护。
 

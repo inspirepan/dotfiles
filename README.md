@@ -9,7 +9,7 @@
 ```bash
 cd ~/code/dotfiles
 brew install stow
-stow --no-folding -t ~ zsh git config ssh claude klaude
+stow --no-folding -t ~ zsh git config ssh claude codex gemini klaude
 ```
 
 已有同名普通文件时先按 setup guide 备份和处理冲突，不要直接覆盖。Claude 的 `settings.json` 从
@@ -25,6 +25,8 @@ dotfiles/
   config/.config/           # ghostty、jj、karabiner、ripgrep、zed 等
   ssh/                      # SSH 配置
   claude/.claude/           # Claude Code 全局 CLAUDE.md、statusline
+  codex/.codex/             # Codex 全局 AGENTS.md（指向 CLAUDE.md）
+  gemini/.gemini/           # Gemini / Antigravity 全局 AGENTS.md（指向 CLAUDE.md）与全局 rules
   klaude/.klaude/           # Klaude 模型选择与 provider 开关，无凭证
   templates/                # Claude Code 等配置的合并片段
   omz-custom/               # 自定义 oh-my-zsh 主题（jj.zsh-theme）

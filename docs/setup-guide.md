@@ -155,6 +155,9 @@ scripts/dotfiles.sh init
 - `~/.claude/statusline.sh` -> `dotfiles/claude/.claude/statusline.sh`
 - `~/.claude/CLAUDE.md` -> `dotfiles/claude/.claude/CLAUDE.md`
 - `~/.codex/AGENTS.md` -> `dotfiles/codex/.codex/AGENTS.md` -> `dotfiles/claude/.claude/CLAUDE.md`
+- `~/.gemini/AGENTS.md` -> `dotfiles/gemini/.gemini/AGENTS.md` -> `dotfiles/claude/.claude/CLAUDE.md`
+- `~/.gemini/config/AGENTS.md` -> `dotfiles/gemini/.gemini/config/AGENTS.md` -> `dotfiles/claude/.claude/CLAUDE.md`
+- `~/.gemini/config/rules/lark-whiteboard-style.md` -> `dotfiles/gemini/.gemini/config/rules/lark-whiteboard-style.md`
 - `~/.klaude/klaude-config.yaml` -> `dotfiles/klaude/.klaude/klaude-config.yaml`
 
 若 Stow 提示现有文件冲突，先比较内容，不要直接使用 `--adopt`。本机的 `.zshrc` 和 Klaude YAML
@@ -168,10 +171,10 @@ for file in .zshrc .klaude/klaude-config.yaml; do
     mv "$HOME/$file" "$backup_dir/$file"
   fi
 done
-stow --no-folding -t ~ zsh git config ssh claude codex klaude
+stow --no-folding -t ~ zsh git config ssh claude codex gemini klaude
 ```
 
-Claude Code 与 Codex 共用 `claude/.claude/CLAUDE.md`；只修改这一份指令。`codex` Stow 包只维护 `AGENTS.md` 链接，不接管 Codex 的认证、模型或其他配置。若 `~/.codex/AGENTS.md` 已是普通文件，先比较并合并需要保留的内容，再移走原文件，运行 `stow --no-folding -t ~ codex`；不要强制覆盖。
+Claude Code、Codex 与 Gemini（Antigravity）共用 `claude/.claude/CLAUDE.md`；只修改这一份指令。`codex` Stow 包只维护 `AGENTS.md` 链接，`gemini` Stow 包维护 `AGENTS.md` 与 `config/rules/lark-whiteboard-style.md`，不接管认证、模型或其他本机状态。若 `~/.codex/AGENTS.md`、`~/.gemini/AGENTS.md` 或 `~/.gemini/config/AGENTS.md` 已是普通文件，先比较并合并需要保留的内容，再移走原文件，运行对应的 `stow --no-folding -t ~ codex gemini`；不要强制覆盖。
 
 Claude Code 的 `settings.json` 不入库（会被频繁改写）；Phase 4 从无凭证模板合并 statusline、模型和插件偏好。
 Klaude YAML 仅保存模型选择与 provider 开关，禁止加入明文凭证。`/model` 修改可能同步到仓库，提交前检查差异。
@@ -360,7 +363,7 @@ vsce package
 npx skills update -g -y
 ```
 
-- Codex / klaude 读取 `~/.agents/skills/`；Claude Code 使用 CLI 建立的链接。
+- Codex / klaude 读取 `~/.agents/skills/`；Gemini / Antigravity 通过 `20261203-002-gemini-shared-skills-and-rules` 将 `~/.gemini/config/skills` 整体链接到 `~/.agents/skills/`（同时将 `~/.gemini/config/rules` 链接进已存在的 T3 Code Antigravity 隔离目录）；Claude Code 使用 CLI 建立的链接。
 - GitHub 安装调用 `npx --yes skills@latest add <owner/repo> --global --agent codex claude-code --skill <启用项> --yes --json`；飞书官方 well-known 来源使用同样的显式技能选择，省略不支持的 `--json`。
 - 同步前检查已有目录与原生 `.skill-lock.json`；同名个人目录、独立 Claude 内容、断链保留，退出码 2，阻止增量步骤登记完成。
 - 唯一旧链接例外是 `commit`：共享入口必须是精确解析到当前仓库 `skills/commit` 的 symlink，Claude 入口缺失或 symlink 解析到同一目标，且无外来锁归属。即使正文已随拉取删除也可迁移；安装前用 `shutil.move` 备份链接到 `~/.local/state/dotfiles/backups/` 唯一目录并打印路径，不删除个人内容。备份链接不包含正文；正文由上游维护。

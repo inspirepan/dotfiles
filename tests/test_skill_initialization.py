@@ -27,7 +27,7 @@ class InitializationTests(unittest.TestCase):
             for directory in ['scripts', 'updates']:
                 shutil.copytree(ROOT / directory, repo / directory, ignore=shutil.ignore_patterns('__pycache__'))
             shutil.copyfile(ROOT / 'Skillfile.json', repo / 'Skillfile.json')
-            for package in ['zsh', 'git', 'config', 'ssh', 'claude', 'codex', 'klaude']:
+            for package in ['zsh', 'git', 'config', 'ssh', 'claude', 'codex', 'gemini', 'klaude']:
                 (repo / package).mkdir()
             shutil.copytree(ROOT / 'config/.config/herdr-app', repo / 'config/.config/herdr-app')
             layout = home / '.config/herdr-app/layouts/main.json'
@@ -43,6 +43,15 @@ class InitializationTests(unittest.TestCase):
             codex = repo / 'codex/.codex/AGENTS.md'
             codex.parent.mkdir()
             codex.symlink_to('../../claude/.claude/CLAUDE.md')
+            gemini_root = repo / 'gemini/.gemini/AGENTS.md'
+            gemini_root.parent.mkdir()
+            gemini_root.symlink_to('../../claude/.claude/CLAUDE.md')
+            gemini_config = repo / 'gemini/.gemini/config/AGENTS.md'
+            gemini_config.parent.mkdir()
+            gemini_config.symlink_to('../../../claude/.claude/CLAUDE.md')
+            gemini_rule = repo / 'gemini/.gemini/config/rules/lark-whiteboard-style.md'
+            gemini_rule.parent.mkdir()
+            gemini_rule.write_text('whiteboard rules')
             runner = load(repo / 'scripts/dotfiles.py', 'initialization_runner')
             installer = load(repo / 'scripts/install-skills.py', 'initialization_installer')
             config = installer.load_config(repo)
@@ -124,6 +133,11 @@ class InitializationTests(unittest.TestCase):
             self.assertEqual(set(calls), {s['repository'] for s in sources})
             self.assertEqual({p.name for p in (home / '.agents/skills').iterdir()}, names)
             self.assertTrue((home / '.claude/CLAUDE.md').samefile(home / '.codex/AGENTS.md'))
+            self.assertTrue((home / '.claude/CLAUDE.md').samefile(home / '.gemini/AGENTS.md'))
+            self.assertTrue((home / '.claude/CLAUDE.md').samefile(home / '.gemini/config/AGENTS.md'))
+            self.assertTrue((home / '.gemini/config/skills').is_symlink())
+            self.assertTrue((home / '.gemini/config/skills').samefile(home / '.agents/skills'))
+            self.assertTrue((home / '.gemini/config/rules/lark-whiteboard-style.md').samefile(gemini_rule))
             self.assertTrue((home / '.config/herdr-app/programs.json').samefile(repo / 'config/.config/herdr-app/programs.json'))
 
 

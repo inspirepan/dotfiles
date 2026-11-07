@@ -20,6 +20,8 @@ def module(path, name):
 runner = module(ROOT / 'scripts/dotfiles.py', 'updates')
 installer = module(ROOT / 'scripts/install-skills.py', 'installer')
 shared = module(ROOT / 'updates/20261024-001-shared-agent-instructions.py', 'shared')
+gemini_shared = module(ROOT / 'updates/20261203-001-gemini-shared-instructions.py', 'gemini_shared')
+gemini_skills_rules = module(ROOT / 'updates/20261203-002-gemini-shared-skills-and-rules.py', 'gemini_skills_rules')
 
 class UpdateTests(unittest.TestCase):
     def setUp(self):
@@ -349,6 +351,105 @@ class UpdateTests(unittest.TestCase):
             shared.apply(self.repo, self.home)
         self.assertEqual(target.read_text(), 'personal')
         self.assertFalse((self.home / '.claude').exists())
+
+    def gemini_source(self):
+        source = self.shared_source()
+        root_link = self.repo / 'gemini/.gemini/AGENTS.md'
+        root_link.parent.mkdir(parents=True)
+        root_link.symlink_to('../../claude/.claude/CLAUDE.md')
+        config_link = self.repo / 'gemini/.gemini/config/AGENTS.md'
+        config_link.parent.mkdir(parents=True)
+        config_link.symlink_to('../../../claude/.claude/CLAUDE.md')
+        return source
+
+    def test_gemini_shared_instructions_new_existing_empty_and_repeat(self):
+        source = self.gemini_source()
+        (self.home / '.gemini/config').mkdir(parents=True)
+        (self.home / '.gemini/config/AGENTS.md').touch()
+        gemini_shared.apply(self.repo, self.home)
+        self.assertTrue(gemini_shared.check(self.repo, self.home))
+        self.assertTrue((self.home / '.gemini/AGENTS.md').samefile(source))
+        self.assertTrue((self.home / '.gemini/config/AGENTS.md').samefile(source))
+        gemini_shared.apply(self.repo, self.home)
+        self.assertEqual(len(list((self.home / '.local/state/dotfiles/backups').iterdir())), 1)
+
+    def test_gemini_different_personal_md_stops_before_any_mutation(self):
+        self.gemini_source()
+        target = self.home / '.gemini/config/AGENTS.md'
+        target.parent.mkdir(parents=True)
+        target.write_text('personal')
+        with self.assertRaisesRegex(RuntimeError, '先比较并合并'):
+            gemini_shared.apply(self.repo, self.home)
+        self.assertEqual(target.read_text(), 'personal')
+        self.assertFalse((self.home / '.gemini/AGENTS.md').exists())
+
+    def gemini_rule_source(self):
+        source = self.repo / 'gemini/.gemini/config/rules/lark-whiteboard-style.md'
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text('whiteboard rules')
+        return source
+
+    def test_gemini_skills_and_rules_new_existing_and_t3_repeat(self):
+        source = self.gemini_rule_source()
+        t3_config = self.home / '.t3/userdata/providers/antigravity/instance-1/config'
+        t3_config.mkdir(parents=True)
+        self.assertFalse(gemini_skills_rules.check(self.repo, self.home))
+        gemini_skills_rules.apply(self.repo, self.home)
+        self.assertTrue(gemini_skills_rules.check(self.repo, self.home))
+        self.assertTrue((self.home / '.gemini/config/skills').is_symlink())
+        self.assertTrue((self.home / '.gemini/config/skills').samefile(self.home / '.agents/skills'))
+        self.assertTrue((self.home / '.gemini/config/rules/lark-whiteboard-style.md').samefile(source))
+        self.assertTrue((t3_config / 'rules').samefile(self.home / '.gemini/config/rules'))
+        gemini_skills_rules.apply(self.repo, self.home)
+        self.assertFalse((self.home / '.local/state/dotfiles/backups').exists())
+
+    def test_gemini_skills_migrates_symlink_only_dir_including_broken_links(self):
+        source = self.gemini_rule_source()
+        shared_dir = self.home / '.agents/skills'
+        (shared_dir / 'live-skill').mkdir(parents=True)
+        old_skills = self.home / '.gemini/config/skills'
+        old_skills.mkdir(parents=True)
+        (old_skills / '.DS_Store').write_bytes(b'')
+        (old_skills / 'live-skill').symlink_to('../../../.agents/skills/live-skill')
+        (old_skills / 'stale-skill').symlink_to('../../../.agents/skills/stale-skill')
+        existing_rule = self.home / '.gemini/config/rules/lark-whiteboard-style.md'
+        existing_rule.parent.mkdir(parents=True)
+        existing_rule.write_bytes(source.read_bytes())
+        gemini_skills_rules.apply(self.repo, self.home)
+        self.assertTrue(gemini_skills_rules.check(self.repo, self.home))
+        self.assertTrue(old_skills.is_symlink())
+        self.assertTrue(old_skills.samefile(shared_dir))
+        backups = list((self.home / '.local/state/dotfiles/backups').iterdir())
+        self.assertEqual(len(backups), 2)
+
+    def test_gemini_skills_personal_entry_stops_before_any_mutation(self):
+        self.gemini_rule_source()
+        old_skills = self.home / '.gemini/config/skills'
+        (old_skills / 'personal-skill').mkdir(parents=True)
+        (old_skills / 'personal-skill/SKILL.md').write_text('personal')
+        with self.assertRaisesRegex(RuntimeError, '需要先检查并迁移已有技能目录或链接'):
+            gemini_skills_rules.apply(self.repo, self.home)
+        self.assertFalse(old_skills.is_symlink())
+        self.assertFalse((self.home / '.gemini/config/rules/lark-whiteboard-style.md').exists())
+
+    def test_gemini_rule_conflict_or_nonempty_t3_rules_stops_before_any_mutation(self):
+        self.gemini_rule_source()
+        existing_rule = self.home / '.gemini/config/rules/lark-whiteboard-style.md'
+        existing_rule.parent.mkdir(parents=True)
+        existing_rule.write_text('different personal rule')
+        with self.assertRaisesRegex(RuntimeError, '需要先比较并合并已有规则'):
+            gemini_skills_rules.apply(self.repo, self.home)
+        self.assertEqual(existing_rule.read_text(), 'different personal rule')
+        self.assertFalse((self.home / '.gemini/config/skills').exists())
+
+        existing_rule.unlink()
+        t3_rules = self.home / '.t3/userdata/providers/antigravity/instance-1/config/rules'
+        t3_rules.mkdir(parents=True)
+        (t3_rules / 'custom.md').write_text('custom')
+        with self.assertRaisesRegex(RuntimeError, '需要先检查并合并已有 T3 规则目录'):
+            gemini_skills_rules.apply(self.repo, self.home)
+        self.assertFalse((self.home / '.gemini/config/skills').exists())
+        self.assertFalse(existing_rule.exists())
 
     def config(self):
         (self.repo / 'Skillfile.json').write_text(json.dumps({'version': 1, 'repository': 'test/skills', 'enabled': ['demo']}))

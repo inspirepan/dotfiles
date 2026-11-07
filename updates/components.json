@@ -28,5 +28,7 @@
   "20261107-001-prune-global-skills": "agents",
   "20261107-002-lark-document-skills": "agents",
   "20261113-001-response-style": "agents",
-  "20261118-001-prune-pstack-skills": "agents"
+  "20261118-001-prune-pstack-skills": "agents",
+  "20261203-001-gemini-shared-instructions": "agents",
+  "20261203-002-gemini-shared-skills-and-rules": "agents"
 }

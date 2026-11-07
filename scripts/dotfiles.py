@@ -17,7 +17,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
-STOW_PACKAGES = ("zsh", "git", "config", "ssh", "claude", "codex", "klaude")
+STOW_PACKAGES = ("zsh", "git", "config", "ssh", "claude", "codex", "gemini", "klaude")
 
 
 def read_state(path):
