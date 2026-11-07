@@ -1,11 +1,10 @@
 main_model:
-- gpt-6.1-sol@chatgpt
-- deepseek-flash:high@opencode-go
-fast_model: gpt-6-luna@chatgpt
+- gpt-6.2-sol:max@chatgpt
+fast_model:
+- gpt-6-luna@chatgpt
 sub_agent_models:
-  finder: gpt-6-luna@chatgpt
-  code-reviewer: gpt-6.1-sol@chatgpt
-  code-maintenance-reviewer: gpt-6.1-sol@chatgpt
+  finder: gpt-6.2-sol@chatgpt
+  code-reviewer: gpt-6.2-sol:max@chatgpt
 web_search:
   providers:
   - provider: parallel
@@ -20,3 +19,18 @@ web_search:
 provider_list:
 - provider_name: openrouter
   disabled: true
+- provider_name: openai
+  disabled: true
+- provider_name: chatgpt
+  disabled: false
+- provider_name: deepseek
+  disabled: true
+- provider_name: opencode-go
+  disabled: false
+- provider_name: iformless
+  protocol: anthropic
+  base_url: https://ai-gateway.iformless-ai.com
+  api_key: ${IFORMLESS_GATEWAY_API_KEY}
+  model_list:
+  - model_id: claude-fable-5.2-model-group
+    model_name: fable-5.2
