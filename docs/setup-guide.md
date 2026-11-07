@@ -134,7 +134,7 @@ scripts/dotfiles.sh init
 
 这会创建以下符号链接：
 - `~/.zshrc` -> `dotfiles/zsh/.zshrc`
-- `~/.zsh_aliases` -> `dotfiles/zsh/.zsh_aliases`
+- `~/.zsh_aliases` -> `dotfiles/zsh/.zsh_aliases`（`gclone` 是 `gc1` 的别名）
 - `~/.gitconfig` -> `dotfiles/git/.gitconfig`
 - `~/.config/ghostty/config` -> `dotfiles/config/.config/ghostty/config`
 - `~/.config/ghostty/themes/blue-light` -> `dotfiles/config/.config/ghostty/themes/blue-light`

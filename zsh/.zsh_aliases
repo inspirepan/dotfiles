@@ -89,3 +89,4 @@ gc1() {
 
   git clone --depth=1 "$url" "$dir" && cd "$dir"
 }
+alias gclone='gc1'

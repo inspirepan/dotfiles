@@ -92,7 +92,7 @@ dotfiles/
 | `pid <name>` | 搜索正在运行的进程 |
 | `ram` | 按应用名汇总内存占用排行 |
 | `md <dir>` | mkdir + cd |
-| `gc1 <url>` | 浅克隆（`--depth=1`）到当前目录的 `org-repo` 并进入目录 |
+| `gc1 <url>` / `gclone <url>` | 浅克隆（`--depth=1`）到当前目录的 `org-repo` 并进入目录 |
 | `cwd` | 复制当前路径到剪贴板 |
 
 ### macOS 系统设置
