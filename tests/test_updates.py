@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import plistlib
 import shutil
 import tempfile
 import unittest
@@ -287,6 +288,73 @@ class UpdateTests(unittest.TestCase):
         for identifier, _, step in available:
             for previous in getattr(step, 'SUPERSEDES', ()):
                 self.assertEqual(grouping[identifier], grouping[previous])
+
+    def test_tinycast_component_merges_window_shortcuts_without_replacing_other_settings(self):
+        step_id = '20261204-001-tinycast'
+        shutil.copyfile(ROOT / f'updates/{step_id}.py', self.repo / f'updates/{step_id}.py')
+        (self.repo / 'updates/components.json').write_text(json.dumps({step_id: 'tinycast'}))
+        template = self.repo / 'templates/tinycast-settings.json'
+        template.parent.mkdir()
+        shutil.copyfile(ROOT / 'templates/tinycast-settings.json', template)
+        settings = self.home / '.config/tinycast/settings.json'
+        settings.parent.mkdir(parents=True)
+        initial = {
+            'general': {'showInMenuBar': False},
+            'windowManagement': {
+                'enabled': False,
+                'gap': 6,
+                'shortcuts': {'restore': 'ctrl+cmd+down', 'left-half': 'ctrl+option+left'},
+            },
+        }
+        settings.write_text(json.dumps(initial))
+        with (
+            patch.object(runner.subprocess, 'run') as run,
+            patch('platform.machine', return_value='arm64'),
+            patch('platform.mac_ver', return_value=('26.0', ('', '', ''), 'arm64')),
+        ):
+            run.return_value.returncode = 0
+            self.assertIn(f'待执行：{step_id}', self.run_updates('status', ['tinycast']))
+            self.assertEqual(json.loads(settings.read_text()), initial)
+            self.run_updates(components=['tinycast'])
+            before = settings.stat().st_mtime_ns
+            self.run_updates(components=['tinycast'])
+            self.assertEqual(settings.stat().st_mtime_ns, before)
+            self.assertTrue(all(call.args[0] == ['brew', 'list', '--cask', 'tinycast'] for call in run.call_args_list))
+
+        self.assertEqual(json.loads(settings.read_text()), {
+            'general': initial['general'],
+            'windowManagement': {
+                'enabled': True,
+                'gap': 6,
+                'shortcuts': {
+                    'restore': 'ctrl+cmd+down',
+                    'left-half': 'ctrl+cmd+left',
+                    'right-half': 'ctrl+cmd+right',
+                    'maximize': 'ctrl+cmd+up',
+                },
+            },
+        })
+
+    def test_tinycast_preserves_personal_shortcuts_when_sync_file_is_missing_or_conflicts(self):
+        step = module(ROOT / 'updates/20261204-001-tinycast.py', 'tinycast')
+        preferences = self.home / 'Library/Preferences/com.abueammar.tinycast.plist'
+        preferences.parent.mkdir(parents=True)
+        prefs = plistlib.dumps({'hotkey.windowCommand.top-left-quarter': 'existing binding'})
+        preferences.write_bytes(prefs)
+        settings = self.home / '.config/tinycast/settings.json'
+        with patch.object(step, 'supported', return_value=True), patch.object(step.subprocess, 'run') as run:
+            with self.assertRaisesRegex(ValueError, '同步文件缺少本机窗口键位'):
+                step.apply(ROOT, self.home)
+            self.assertFalse(settings.exists())
+
+            settings.parent.mkdir(parents=True)
+            conflicting = '{"windowManagement":{"shortcuts":{"top-left-quarter":"ctrl+cmd+left"}}}'
+            settings.write_text(conflicting)
+            with self.assertRaisesRegex(ValueError, '已绑定 top-left-quarter'):
+                step.apply(ROOT, self.home)
+            self.assertEqual(settings.read_text(), conflicting)
+            self.assertEqual(preferences.read_bytes(), prefs)
+            run.assert_not_called()
 
     def test_cli_component_selection_and_rejected_arguments(self):
         with patch.object(runner.sys, 'argv', ['dotfiles', 'status', '--component', 'herdr', '--component', 'agents']), patch.object(runner, 'execute') as execute:

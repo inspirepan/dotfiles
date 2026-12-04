@@ -1,0 +1,10 @@
+{
+  "windowManagement": {
+    "enabled": true,
+    "shortcuts": {
+      "left-half": "ctrl+cmd+left",
+      "right-half": "ctrl+cmd+right",
+      "maximize": "ctrl+cmd+up"
+    }
+  }
+}

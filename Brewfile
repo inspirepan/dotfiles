@@ -52,7 +52,7 @@ cask "google-chrome"
 cask "visual-studio-code"
 cask "zed"
 cask "notion"
-cask "raycast"
+cask "tinycast" if OS.mac? && Hardware::CPU.arm? && MacOS.version >= :tahoe
 cask "mos"
 cask "betterdisplay"
 cask "itsycal"

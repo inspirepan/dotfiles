@@ -66,25 +66,6 @@ defaults write -g NSAutomaticSpellingCorrectionEnabled -bool false
 # 不按文稿自动切换输入源（所有应用共享同一个输入法状态）
 defaults write com.apple.HIToolbox AppleGlobalTextInputProperties -dict TextInputGlobalPropertyPerContextInput 0
 
-# --- Spotlight ---
-# 禁用 Spotlight 的 Cmd+Space 快捷键，给 Raycast 让路
-defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 '
-<dict>
-  <key>enabled</key>
-  <false/>
-  <key>value</key>
-  <dict>
-    <key>parameters</key>
-    <array>
-      <integer>65535</integer>
-      <integer>49</integer>
-      <integer>1048576</integer>
-    </array>
-    <key>type</key>
-    <string>standard</string>
-  </dict>
-</dict>'
-
 # --- 台前调度 ---
 # Keep Stage Manager disabled.
 defaults write com.apple.WindowManager GloballyEnabled -bool false

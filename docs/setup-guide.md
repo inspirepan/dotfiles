@@ -6,7 +6,7 @@
 - 日常检查只调用未登记步骤的 `check`；已登记且正文哈希未变的步骤显示“已登记（未复查）”，不反复检查字体等偏好。所有已登记步骤仍校验正文哈希，`update/init` 继续按原流程检查和应用配置。
 - 全量检查独立检查技能本地来源、入口和旧 SHA ref，并对现有 Stow 包运行 `stow --simulate --verbose=1 --no-folding`；遵守 Stow 默认、全局和包内忽略规则，识别已有目录折叠链接。技能检查不联网确认最新版；Stow 预演列出待建链接或冲突，缺少 GNU Stow 会报错。
 - 普通文件或错误链接先比较、合并并备份，目录链接先确认归属；检查命令不会覆盖内容、安装技能或创建本机状态。
-- 单独检查或更新：`scripts/dotfiles.sh status --component herdr`、`scripts/dotfiles.sh update --component herdr`；可选 `agents`（共享指令与技能）、`karabiner`、`codexbar`、`herdr`，可重复指定 `--component`。
+- 单独检查或更新：`scripts/dotfiles.sh status --component herdr`、`scripts/dotfiles.sh update --component herdr`；可选 `agents`（共享指令与技能）、`karabiner`、`codexbar`、`herdr`、`tinycast`，可重复指定 `--component`。
 - 不指定组件仍全量运行；`init` 不支持组件筛选。各组件共用本机记录 `~/.local/state/dotfiles/updates.json`，不入库。
 - 组件检查仅检查所选组件的未登记步骤，选中 `agents` 时也检查技能；组件模式跳过 Stow 只读预演，检查全部链接请运行不带 `--component` 的 `status/check`。
 - `status/check` 保留原退出语义：发现待办或冲突仍可返回 0；读取、验证或执行检查失败时非零退出，需同时查看输出。
@@ -178,6 +178,13 @@ Claude Code、Codex 与 Gemini（Antigravity）共用 `claude/.claude/CLAUDE.md`
 
 Claude Code 的 `settings.json` 不入库（会被频繁改写）；Phase 4 从无凭证模板合并 statusline、模型和插件偏好。
 Klaude YAML 仅保存模型选择与 provider 开关，禁止加入明文凭证。`/model` 修改可能同步到仓库，提交前检查差异。
+
+### Tinycast 窗口快捷键
+
+- `Brewfile` 在 Apple Silicon、macOS 26+ 上安装 Tinycast。已有设备退出 Tinycast 后运行 `scripts/dotfiles.sh update --component tinycast`，再重新打开应用。
+- 更新将 `⌃⌘←` 左半屏、`⌃⌘→` 右半屏、`⌃⌘↑` 最大化合并到 `~/.config/tinycast/settings.json`。仓库只保存窗口快捷键模板，应用在本机回写设置。
+- 若更新提示同步文件缺少本机键位，先在 **Backup → Settings File** 关闭再开启同步。已有文件先备份，再选 **Replace** 写出本机设置，随后退出 Tinycast 并重跑更新。新设备首次启用同步时选 **Import**。
+- 若 Raycast 仍占用相同快捷键，退出 Raycast 并关闭其登录时启动。
 
 ### Herdr app 跨设备配置
 
@@ -426,7 +433,7 @@ Klaude 的 provider 认证使用对应环境变量或支持该类型的 `klaude 
 - [ ] BetterDisplay：启动，授权辅助功能和屏幕录制权限，配置显示参数
 - [ ] Mos：启动，授权辅助功能权限，配置鼠标滚轮平滑和方向
 - [ ] Itsycal：启动，授权日历访问权限，配置日期格式
-- [ ] Raycast：启动，授权辅助功能权限，导入设置备份
+- [ ] Tinycast：启动，在 **Backup → Settings File** 打开同步并选 **Import**，授权辅助功能并开启登录时启动
 - [ ] [LongShot](https://longshot.chitaner.com/)：从 Mac App Store 安装，启动并授权屏幕录制权限
 
 ## Phase 10：Tailscale 与 SSH

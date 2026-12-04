@@ -24,7 +24,7 @@ class InitializationTests(unittest.TestCase):
             repo, home = base / 'repo', base / 'home'
             repo.mkdir()
             home.mkdir()
-            for directory in ['scripts', 'updates']:
+            for directory in ['scripts', 'templates', 'updates']:
                 shutil.copytree(ROOT / directory, repo / directory, ignore=shutil.ignore_patterns('__pycache__'))
             shutil.copyfile(ROOT / 'Skillfile.json', repo / 'Skillfile.json')
             for package in ['zsh', 'git', 'config', 'ssh', 'claude', 'codex', 'gemini', 'klaude']:
@@ -71,17 +71,19 @@ class InitializationTests(unittest.TestCase):
                 'principle-type-system-discipline',
             })
             calls = []
-            brew_installed = False
+            brew_installed = set()
             brew_installs = []
             original_run = subprocess.run
             def run(command, **kwargs):
-                nonlocal brew_installed
                 if command[0] == 'brew':
-                    if command == ['brew', 'list', '--cask', 'codexbar']:
-                        return subprocess.CompletedProcess(command, 0 if brew_installed else 1)
-                    self.assertEqual(command, ['brew', 'install', '--cask', 'codexbar'])
-                    brew_installs.append(command)
-                    brew_installed = True
+                    cask = command[-1]
+                    self.assertIn(cask, {'codexbar', 'tinycast'})
+                    if command == ['brew', 'list', '--cask', cask]:
+                        return subprocess.CompletedProcess(command, 0 if cask in brew_installed else 1)
+                    options = ['--adopt'] if cask == 'tinycast' else []
+                    self.assertEqual(command, ['brew', 'install', '--cask', *options, cask])
+                    brew_installs.append(cask)
+                    brew_installed.add(cask)
                     return subprocess.CompletedProcess(command, 0)
                 if command[0].endswith('setup-skills.sh'):
                     return subprocess.CompletedProcess(command, installer.install(repo, home, update='--update' in command))
@@ -116,13 +118,22 @@ class InitializationTests(unittest.TestCase):
                         records['skills'][name] = {'source': source['repository']}
                 lock.write_text(json.dumps(records))
                 return subprocess.CompletedProcess(command, 0, stdout='', stderr='')
-            with patch.dict(os.environ, {'HOME': str(home), 'PATH': os.environ['PATH'], 'XDG_STATE_HOME': '', 'CLAUDE_CONFIG_DIR': str(home / '.claude')}, clear=True), patch.object(subprocess, 'run', side_effect=run):
+            with (
+                patch.dict(os.environ, {'HOME': str(home), 'PATH': os.environ['PATH'], 'XDG_STATE_HOME': '', 'CLAUDE_CONFIG_DIR': str(home / '.claude')}, clear=True),
+                patch.object(subprocess, 'run', side_effect=run),
+                patch('platform.machine', return_value='arm64'),
+                patch('platform.mac_ver', return_value=('26.0', ('', '', ''), 'arm64')),
+            ):
                 runner.execute(repo, home, 'init')
                 installed_count = len(calls)
                 backups = sorted((home / '.local/state/dotfiles/backups').iterdir())
+                tinycast = home / '.config/tinycast/settings.json'
+                managed = json.loads((repo / 'templates/tinycast-settings.json').read_text())
+                self.assertFalse(tinycast.is_symlink())
+                self.assertEqual(json.loads(tinycast.read_text()), managed)
                 runner.execute(repo, home, 'update')
                 self.assertEqual(len(calls), installed_count)
-                self.assertEqual(len(brew_installs), 1)
+                self.assertCountEqual(brew_installs, ['codexbar', 'tinycast'])
                 self.assertEqual(sorted((home / '.local/state/dotfiles/backups').iterdir()), backups)
             self.assertEqual(layout.read_bytes(), original_layout)
             self.assertEqual(json.loads(layout.with_name('klaude.json').read_text()),

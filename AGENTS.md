@@ -10,7 +10,7 @@
 - `Brewfile` -- 所有 Homebrew formulae、cask 和字体。
 - 技能正文不在 dotfiles 维护；原 `skills/commit` 迁入 `inspirepan/agent-skills`，第三方技能直接从上游安装。除已知旧 commit 链接外，已有个人安装不自动接管或覆盖。
 - `Skillfile.json` -- 自有与第三方来源、启用列表和来源迁移声明，不锁提交；由 `scripts/setup-skills.sh` 调用最新版 Vercel Skills CLI 安装给 Codex / Claude Code，klaude 读取共享目录。
-- `templates/` -- 需要合并到本机文件的配置片段，不直接 stow；目前包含 Claude Code 的无凭证设置。
+- `templates/` -- 需要合并到本机文件的配置片段，不直接 stow；包含 Claude Code 的无凭证设置和 Tinycast 窗口快捷键。
 - `scripts/` -- 辅助脚本（oh-my-zsh 安装、macOS 系统设置、skills 安装）。
 - `docs/` -- 安装指南和参考笔记。
 
