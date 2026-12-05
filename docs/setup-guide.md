@@ -158,6 +158,8 @@ scripts/dotfiles.sh init
 - `~/.gemini/config/rules/lark-whiteboard-style.md` -> `dotfiles/gemini/.gemini/config/rules/lark-whiteboard-style.md`
 - `~/.klaude/klaude-config.yaml` -> `dotfiles/klaude/.klaude/klaude-config.yaml`
 
+`config` 包通过 `config/.stow-local-ignore` 忽略 `.DS_Store`。
+
 若 Stow 提示现有文件冲突，先比较内容，不要直接使用 `--adopt`。本机的 `.zshrc` 和 Klaude YAML
 可能是普通文件；合并需要保留的差异后，可先备份这些文件再重跑 Stow：
 
