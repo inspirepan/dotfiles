@@ -32,7 +32,7 @@ class InitializationTests(unittest.TestCase):
             shutil.copytree(ROOT / 'config/.config/herdr-app', repo / 'config/.config/herdr-app')
             layout = home / '.config/herdr-app/layouts/main.json'
             layout.parent.mkdir(parents=True)
-            layout.write_text('{"children":[{"content":{"mod":"tabs"}},{"id":"agents","content":{"mod":"agents"}},{"content":{"tab":"active","pane":{"focus":{"width":1,"color":"accent"},"header":{"content":{"mod":"pane"}}}}}]}')
+            layout.write_text('{"children":[{"content":{"mod":"sheet-tabs"}}]}')
             original_layout = layout.read_bytes()
             karabiner = repo / 'config/.config/karabiner/karabiner.json'
             karabiner.parent.mkdir(parents=True)
@@ -126,7 +126,7 @@ class InitializationTests(unittest.TestCase):
             ):
                 runner.execute(repo, home, 'init')
                 installed_count = len(calls)
-                backups = sorted((home / '.local/state/dotfiles/backups').iterdir())
+                backups = sorted((home / '.local/state/dotfiles/backups').glob('*'))
                 tinycast = home / '.config/tinycast/settings.json'
                 managed = json.loads((repo / 'templates/tinycast-settings.json').read_text())
                 self.assertFalse(tinycast.is_symlink())
@@ -134,13 +134,16 @@ class InitializationTests(unittest.TestCase):
                 runner.execute(repo, home, 'update')
                 self.assertEqual(len(calls), installed_count)
                 self.assertCountEqual(brew_installs, ['codexbar', 'tinycast'])
-                self.assertEqual(sorted((home / '.local/state/dotfiles/backups').iterdir()), backups)
+                self.assertEqual(sorted((home / '.local/state/dotfiles/backups').glob('*')), backups)
             self.assertEqual(layout.read_bytes(), original_layout)
-            self.assertEqual(json.loads(layout.with_name('klaude.json').read_text()),
-                             {'children': [{'content': {'mod': 'klaude-tabs'}}, {'id': 'agents', 'content': {'mod': 'klaude-agents'}}, {'content': {'tab': 'active', 'pane': {'focus': {'width': 1, 'color': 'selection'}, 'header': {'content': {'mod': 'klaude-pane'}}}}}]})
+            self.assertFalse(layout.with_name('klaude.json').exists())
             state = json.loads((home / '.local/state/dotfiles/updates.json').read_text())
             self.assertTrue(state['initialized'])
-            self.assertEqual(len(state['completed']), len(list((repo / 'updates').glob('[0-9]*.py'))))
+            components = json.loads((repo / 'updates/components.json').read_text())
+            herdr_update = '20261205-001-herdr-default-layout'
+            retired = {name for name, kind in components.items() if kind == 'herdr' and name < '20261103'}
+            self.assertIn(herdr_update, state['completed'])
+            self.assertTrue(retired.isdisjoint(state['completed']))
             self.assertEqual(set(calls), {s['repository'] for s in sources})
             self.assertEqual({p.name for p in (home / '.agents/skills').iterdir()}, names)
             self.assertTrue((home / '.claude/CLAUDE.md').samefile(home / '.codex/AGENTS.md'))
@@ -149,7 +152,9 @@ class InitializationTests(unittest.TestCase):
             self.assertTrue((home / '.gemini/config/skills').is_symlink())
             self.assertTrue((home / '.gemini/config/skills').samefile(home / '.agents/skills'))
             self.assertTrue((home / '.gemini/config/rules/lark-whiteboard-style.md').samefile(gemini_rule))
-            self.assertTrue((home / '.config/herdr-app/programs.json').samefile(repo / 'config/.config/herdr-app/programs.json'))
+            program = home / '.config/herdr-app/programs.json'
+            self.assertFalse(program.is_symlink())
+            self.assertEqual(json.loads(program.read_text())['programs']['klaude']['run'], ['klaude'])
 
 
 if __name__ == '__main__':

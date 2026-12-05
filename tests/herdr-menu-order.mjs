@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const source = readFileSync(new URL("../config/.config/herdr-app/mods/klaude-menu/main.js", import.meta.url), "utf8")
+const source = readFileSync(new URL("../archive/herdr-app/mods/klaude-menu/main.js", import.meta.url), "utf8")
   .replace(/^import .*;\n/gm, "")
   .replace("export default class NewMenu", "globalThis.Menu = class NewMenu");
 let keyHandler;

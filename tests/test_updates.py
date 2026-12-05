@@ -281,13 +281,15 @@ class UpdateTests(unittest.TestCase):
             self.run_updates(components=['herdr'])
         self.assertFalse((self.home / '001').exists())
 
-    def test_repository_components_cover_steps_and_superseded_steps(self):
+    def test_repository_components_cover_steps_and_replaced_steps(self):
         grouping = json.loads((ROOT / 'updates/components.json').read_text())
         available = list(runner.steps(ROOT))
         self.assertEqual(set(grouping), {identifier for identifier, _, _ in available})
         for identifier, _, step in available:
-            for previous in getattr(step, 'SUPERSEDES', ()):
-                self.assertEqual(grouping[identifier], grouping[previous])
+            for attribute in ('SUPERSEDES', 'RETIRES'):
+                for previous in getattr(step, attribute, ()):
+                    self.assertLess(previous, identifier)
+                    self.assertEqual(grouping[identifier], grouping[previous])
 
     def test_tinycast_component_merges_window_shortcuts_without_replacing_other_settings(self):
         step_id = '20261204-001-tinycast'

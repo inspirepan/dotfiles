@@ -139,9 +139,7 @@ scripts/dotfiles.sh init
 - `~/.config/ghostty/config` -> `dotfiles/config/.config/ghostty/config`
 - `~/.config/ghostty/themes/blue-light` -> `dotfiles/config/.config/ghostty/themes/blue-light`
 - `~/.config/ghostty/themes/blue-light-dark` -> `dotfiles/config/.config/ghostty/themes/blue-light-dark`
-- `~/.config/herdr/config.toml` -> `dotfiles/config/.config/herdr/config.toml`
-- `~/.config/herdr-app/{keys,settings,programs}.json` -> `dotfiles/config/.config/herdr-app/` 中的对应文件
-- `~/.config/herdr-app/themes/tokyo-night*.json` -> `dotfiles/config/.config/herdr-app/themes/` 中的对应主题
+- `~/.config/herdr-app/keys.json` 和 `~/.config/herdr-app/themes/blue-light*.json` -> `dotfiles/config/.config/herdr-app/` 中的对应文件
 - `~/.warp/themes/blue-light.yaml` -> `dotfiles/config/.warp/themes/blue-light.yaml`
 - `~/.warp/themes/blue-light-dark.yaml` -> `dotfiles/config/.warp/themes/blue-light-dark.yaml`
 - `~/.config/ripgrep/config` -> `dotfiles/config/.config/ripgrep/config`
@@ -186,36 +184,21 @@ Klaude YAML 仅保存模型选择与 provider 开关，禁止加入明文凭证�
 - 若更新提示同步文件缺少本机键位，先在 **Backup → Settings File** 关闭再开启同步。已有文件先备份，再选 **Replace** 写出本机设置，随后退出 Tinycast 并重跑更新。新设备首次启用同步时选 **Import**。
 - 若 Raycast 仍占用相同快捷键，退出 Raycast 并关闭其登录时启动。
 
-### Herdr app 跨设备配置
+### Herdr 桌面版使用默认布局
 
-`config/.config/herdr-app/` 维护快捷键、字体、提示音、Blue Light 自动深浅主题及 `+` 菜单的 Klaude 启动入口。
-`themes/blue-light.json` 和 `themes/blue-light-dark.json` 的终端颜色与 Ghostty 同名主题一致；界面颜色参考 Blue Light VS Code 主题，不同步 Ghostty 的透明度和模糊设置。
-`mods/klaude-menu` 和 `mods/klaude-tabs` 是内置菜单和标签栏的个人副本：Klaude 在已安装 agents 中排第一，其他顺序保留，`Cmd+1` 也对应 Klaude。内置 mod 不修改；升级时需自行对比上游变化。
-`mods/klaude-agents` 是内置 agents 的个人副本，所有 agent 优先显示自身终端的 OSC 0/2 标题，只去除首尾空白，保留标点和状态符号；不读取同 tab 其他 pane 的标题或 tab 名称。无标题时依次回退到当前文件夹名、程序名、`-`。
-Agents 沿用官方 flex 滚动容器，不测量或手算列表宽度；状态、排序、子 agent、时间与 hover 图钉交互沿用官方实现。
-`mods/klaude-pane` 是内置 pane 的个人副本，所有 `program.agent` 优先显示自身终端标题；非 agent shell 保持官方程序名逻辑。两份 mod 保留原名称以兼容个人 layout，升级后需手动对比并合并上游更新。
-`Cmd+T` 新建标签页，`Cmd+N` 新建 space；旧的 `Cmd+Ctrl` 兼容快捷键已移除。关闭 space 使用菜单或命令面板。
-`Cmd+K` 向当前终端发送 `Ctrl+L`，与 Ghostty 配置一致；具体清屏行为由运行中的程序决定，不保证清空滚动历史。
-个人 `klaude` 布局的激活边框宽 1 像素，颜色使用主题的 `selection`；与普通边框等宽，避免切换焦点时改变 pane 尺寸。
-旧版 `herdr/config.toml` 保留不变。工作区、终端会话、窗口状态、`shared.json`、缓存及内置 mods/layouts/icons 不同步。003 从本机 002 修改后的 `main` 创建个人 `layouts/klaude.json`，保留本机布局其他内容及 `klaude-tabs` 引用，再从匹配的 002 备份逐字节恢复内置 `main`；生成的个人布局不入库。内置布局每次启动会被替换，不能用于持久化自定义。若 `main` 有额外修改或已有不同的 `klaude.json`，更新停止且不覆盖。
+- 使用 Herdr 自带的 `main` 布局。快捷键和 Blue Light 深浅主题文件使用链接，主题选择合并到本机 `settings.json`，Klaude 启动入口合并到本机 `programs.json`。
+- `Cmd+T` 新建标签页，`Cmd+N` 新建 space，`Cmd+K` 向终端发送 `Ctrl+L`。
+- 更新不需要 Herdr 首次启动，也不运行旧布局迁移。已有个人布局留在本机；旧的仓库 mod 和 Tokyo Night 主题链接转成本机副本，以保留个人布局的引用。
 
-另一台 Mac 先安装 Herdr app、Klaude 和配置所用的 TX-02-Variable / Geist 字体（字号 14、缩放 1.1），启动一次 Herdr app 生成默认布局，再拉取 dotfiles 并执行：
+在 Apple 芯片 Mac 上安装桌面版、拉取 dotfiles，再应用配置。用过旧版 dotfiles 配置的设备，先退出 Herdr 窗口，避免 App 在拉取时把旧设置写回仓库。
 
 ```bash
+brew install --cask herdr-app
 cd ~/code/dotfiles
-scripts/dotfiles.sh status
-scripts/dotfiles.sh update
-# App 已运行时切换一次；由原生命令持久化布局选择，不重启 app/core。
-herdr-app do layout.switch '{"name":"klaude"}'
+scripts/dotfiles.sh update --component herdr
 ```
 
-新设备仍使用 `scripts/dotfiles.sh init`。更新步骤先备份已有同名配置到 `~/.local/state/dotfiles/backups/herdr-app-*/`，再逐文件建立链接，不替换整个配置目录，也不重启 app 或 core。
-003 的迁移前文件保存在 `~/.local/state/dotfiles/backups/personal-herdr-layout-*/`，重复执行不再备份；003 登记完成后取代 002，避免后续更新重新修改内置 `main`。003 仅迁移布局文件，不修改 `shared.json`；每台机器在 app 已运行时执行一次上述原生切换命令，保留最新共享状态，不修改 space/tab/pane 运行内容。
-004 接管个人 mod 文件链接的检查；链接丢失或被替换时先备份本机文件再恢复，不再修改内置布局。
-006 备份个人布局并将其中的 agents 切换为个人副本，逐文件维护 mod 链接；缺少布局或 agents 块不匹配时停止，不修改 `main` 或 `shared.json`。
-007 备份个人布局并将 pane header 切换为个人副本，逐文件维护 mod 链接；缺少布局或 header 冲突时停止，不修改 `main` 或 `shared.json`。
-004（20261102）备份个人布局并调整激活边框；若个人边框或 Herdr 的布局运行时状态与目标冲突则停止，保留原内容。
-今后修改仓库中的个人配置；如果 app 保存设置时将链接替换为普通文件，先比较需要保留的改动，再运行 `update` 恢复链接（本机文件会先备份）。
+新设备执行 `scripts/dotfiles.sh init` 时已包含配置更新。曾使用 `klaude` 布局的设备，在 Herdr 运行时执行 `herdr-app do layout.switch '{"name":"main"}'` 切回默认布局。使用 Klaude 启动入口前，确认 `klaude` 已安装。
 
 ### 可选：公司自部署 GitLab
 
@@ -326,7 +309,7 @@ done
 ```
 
 凭证准备好后运行 `claude`，确认 Bedrock 登录、状态栏和插件正常。
-如果使用 Herdr，执行 `herdr integration install claude`，再用 `herdr integration status` 检查。
+如果使用旧版 Herdr TUI，执行 `herdr integration install claude`，再用 `herdr integration status` 检查。
 这会生成并维护 SessionStart hook，不复制旧机器的 hook 文件或绝对路径。
 Klaude 在 Herdr 中无需复制 Claude hook；按实际支持情况检查侧栏状态。
 

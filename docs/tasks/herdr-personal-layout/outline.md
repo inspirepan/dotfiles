@@ -1,5 +1,7 @@
 # Herdr 个人布局修复交接
 
+旧方案记录；当前使用 [默认布局方案](../herdr-default-layout/outline.md)。
+
 1. 已确认
    - 内置 `main` 每次启动会被替换；改用本机个人 `layouts/klaude.json`。
    - 不修改已应用的 001/002、内置 mods、Klaude YAML 或 space/tab/pane 运行内容。

@@ -65,6 +65,7 @@ def execute(repository, home, mode, components=(), verbose=False):
             raise ValueError("组件清单与更新步骤不一致，请检查 updates/components.json")
         superseded = set()
         for identifier, digest, step in available:
+            superseded.update(getattr(step, "RETIRES", ()))
             previous = state["completed"].get(identifier)
             if previous and previous["sha256"] != digest:
                 raise ValueError(f"已应用的更新被修改：{identifier}；请新增更新步骤")
