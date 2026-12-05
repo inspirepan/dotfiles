@@ -97,7 +97,7 @@ brew bundle --file=~/code/dotfiles/Brewfile
 ```
 
 其中也会安装 `fzf` 和 `neovim`，供 `fb` 做上下键交互选文件并直接进入只读查看；还会安装
-`poppler`（PDF 查看 / 渲染）、`summarize` 和 `mole`，以及菜单栏用量查看工具 CodexBar（`codexbar`）。已有设备运行 `scripts/dotfiles.sh update` 补装 CodexBar。
+`poppler`（PDF 查看 / 渲染）和 `mole`，以及菜单栏用量查看工具 CodexBar（`codexbar`）。已有设备运行 `scripts/dotfiles.sh update` 补装 CodexBar。
 
 以下包需要 sudo 安装 pkg，agent 无法自动执行，需手动在终端运行：
 

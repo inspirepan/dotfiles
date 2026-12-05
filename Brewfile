@@ -43,7 +43,6 @@ brew "yt-dlp"
 brew "cloudflared"
 brew "duti"
 brew "poppler"               # PDF inspection and rendering
-brew "summarize"             # Summarize URLs and local files
 brew "mole"                  # macOS maintenance
 
 # --- Cask：应用 ---
