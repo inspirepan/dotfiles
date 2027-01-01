@@ -166,12 +166,14 @@ Klaude YAML 仅保存模型选择与 provider 开关，禁止加入明文凭证�
 
 ### Rex 与 Ghostty 并存
 
-1. 手动安装 Superlogical Rex 并启动一次。保留 Ghostty。
+1. 启动 Rex，运行 `rex version` 和 `rex skill status`。需要集成时执行 `rex skill setup --agent codex`。保留 Ghostty。
 2. 快捷键：`scripts/dotfiles.sh update --component rex` 将 `~/.config/rex/init.lua` 链接到 `config/.config/rex/init.lua`。同内容文件先备份；个人差异先合并，移走原文件后重试。修改后运行 `rex config check` 和 `rex config reload`。
 3. 桌面偏好：`uv run scripts/rex-preferences.py check` 比较字体、主题、标签和布局等设置。
    - 从本机更新仓库：`uv run scripts/rex-preferences.py export`，检查 `templates/rex-preferences.json` 的差异。
    - 从仓库恢复：先退出 Rex，在 Ghostty 运行 `uv run scripts/rex-preferences.py restore`，再打开 Rex。只覆盖快照中的偏好，保留其他 ID 的自定义主题。
    - 备份目录：`~/.local/state/dotfiles/backups/rex-*/`。不迁移主机、会话、认证和 SSH 设置。
+
+4. 确认 CLI 在 PATH 后再运行 `scripts/dotfiles.sh update --component rex`，用 `rex terminfo status` 核实 `xterm-rex`。本机 OpenSSH 7.8+ 对所有 SSH 目标将 `xterm-rex` 降级为 `xterm-256color`，不改 `~/.ssh/config.local`。
 
 ### Tinycast 窗口快捷键
 

@@ -81,6 +81,8 @@ class InitializationTests(unittest.TestCase):
             brew_installs = []
             original_run = subprocess.run
             def run(command, **kwargs):
+                if Path(command[0]).name == 'rex':
+                    return subprocess.CompletedProcess(command, 0, stdout='{"entry": {"status": "already installed"}}')
                 if command[0] == 'brew':
                     cask = command[-1]
                     self.assertIn(cask, {'codexbar', 'tinycast'})
