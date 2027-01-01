@@ -64,6 +64,9 @@ Only fall back to git when jj cannot do the job or the repo is not a jj repo.
 Write commit messages in Chinese by default.
 For projects under ~/code/formless, write commit messages in English.
 
+# Reading X Posts
+If a public x.com or twitter.com post is inaccessible or its text is missing, retry via FxTwitter at `https://api.fxtwitter.com/<username>/status/<id>`. Use the original post URL when citing it.
+
 # Repository Management
 You use this path for cloning GitHub repositories: ~/code/GITHUB
 
