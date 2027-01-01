@@ -37,6 +37,7 @@
 - Agent 配置维护 Klaude、Claude Code，以及 Codex / Gemini（Antigravity）的共享指令入口。`codex/.codex/AGENTS.md` 是 Klaude / Codex / Gemini 的唯一共享指令源；`gemini/.gemini/AGENTS.md` 与 `gemini/.gemini/config/AGENTS.md` 均链接到它。`gemini/.gemini/config/rules/` 维护 Antigravity 全局规则（当前含 `lark-whiteboard-style.md`）；`20261203-002-gemini-shared-skills-and-rules` 将 `~/.gemini/config/skills` 链接到 `~/.agents/skills`，并同步规则到已存在的 T3 Code Antigravity 隔离目录。Claude 的 `settings.json` 与生成 hook 不入库，Klaude 仅维护无凭证配置，认证文件不入库。
 - 新增配置时同步更新 `docs/setup-guide.md`。
 - Herdr 桌面版使用内置 `main`。只共享 Blue Light、快捷键与 Klaude 启动入口；`archive/herdr-app/` 的旧资产用于保留已有设备的本机副本，不参与 Stow。
+- Rex 与 Ghostty 并存。`config/.config/rex/init.lua` 管理快捷键；`scripts/rex-preferences.py` 单独导出、检查和恢复桌面偏好，不同步会话与主机。
 - VSCode 配置由其自带的 Settings Sync 管理，不在这里维护。
 
 ## 共享技能与设备更新

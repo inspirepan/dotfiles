@@ -6,7 +6,7 @@
 - 日常检查只调用未登记步骤的 `check`；已登记且正文哈希未变的步骤显示“已登记（未复查）”，不反复检查字体等偏好。所有已登记步骤仍校验正文哈希，`update/init` 继续按原流程检查和应用配置。
 - 全量检查独立检查技能本地来源、入口和旧 SHA ref，并对现有 Stow 包运行 `stow --simulate --verbose=1 --no-folding`；遵守 Stow 默认、全局和包内忽略规则，识别已有目录折叠链接。技能检查不联网确认最新版；Stow 预演列出待建链接或冲突，缺少 GNU Stow 会报错。
 - 普通文件或错误链接先比较、合并并备份，目录链接先确认归属；检查命令不会覆盖内容、安装技能或创建本机状态。
-- 单独检查或更新：`scripts/dotfiles.sh status --component herdr`、`scripts/dotfiles.sh update --component herdr`；可选 `agents`（共享指令与技能）、`karabiner`、`codexbar`、`herdr`、`tinycast`，可重复指定 `--component`。
+- 单独检查或更新：`scripts/dotfiles.sh status --component herdr`、`scripts/dotfiles.sh update --component herdr`；可选 `agents`（共享指令与技能）、`karabiner`、`codexbar`、`herdr`、`tinycast`、`rex`，可重复指定 `--component`。
 - 不指定组件仍全量运行；`init` 不支持组件筛选。各组件共用本机记录 `~/.local/state/dotfiles/updates.json`，不入库。
 - 组件检查仅检查所选组件的未登记步骤，选中 `agents` 时也检查技能；组件模式跳过 Stow 只读预演，检查全部链接请运行不带 `--component` 的 `status/check`。
 - `status/check` 保留原退出语义：发现待办或冲突仍可返回 0；读取、验证或执行检查失败时非零退出，需同时查看输出。
@@ -177,6 +177,15 @@ stow --no-folding -t ~ zsh git config ssh claude codex gemini klaude
 
 Claude Code 的 `settings.json` 不入库（会被频繁改写）；Phase 4 从无凭证模板合并 statusline、模型和插件偏好。
 Klaude YAML 仅保存模型选择与 provider 开关，禁止加入明文凭证。`/model` 修改可能同步到仓库，提交前检查差异。
+
+### Rex 与 Ghostty 并存
+
+1. 手动安装 Superlogical Rex 并启动一次。保留 Ghostty。
+2. 快捷键：`scripts/dotfiles.sh update --component rex` 将 `~/.config/rex/init.lua` 链接到 `config/.config/rex/init.lua`。同内容文件先备份；个人差异先合并，移走原文件后重试。修改后运行 `rex config check` 和 `rex config reload`。
+3. 桌面偏好：`uv run scripts/rex-preferences.py check` 比较字体、主题、标签和布局等设置。
+   - 从本机更新仓库：`uv run scripts/rex-preferences.py export`，检查 `templates/rex-preferences.json` 的差异。
+   - 从仓库恢复：先退出 Rex，在 Ghostty 运行 `uv run scripts/rex-preferences.py restore`，再打开 Rex。只覆盖快照中的偏好，保留其他 ID 的自定义主题。
+   - 备份目录：`~/.local/state/dotfiles/backups/rex-*/`。不迁移主机、会话、认证和 SSH 设置。
 
 ### Tinycast 窗口快捷键
 

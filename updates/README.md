@@ -11,7 +11,7 @@
 
 记录：`~/.local/state/dotfiles/updates.json`，不入库。不自动回滚已成功的步骤。
 
-按组件运行：`scripts/dotfiles.sh status --component herdr` 或 `scripts/dotfiles.sh update --component herdr`。可选 `agents`、`karabiner`、`codexbar`、`herdr`、`tinycast`，可重复指定；不指定仍全量运行，`init` 不支持筛选。只检查、应用和登记所选组件，但仍校验所有已应用步骤的正文哈希。
+按组件运行：`scripts/dotfiles.sh status --component herdr` 或 `scripts/dotfiles.sh update --component herdr`。可选 `agents`、`karabiner`、`codexbar`、`herdr`、`tinycast`、`rex`，可重复指定；不指定仍全量运行，`init` 不支持筛选。只检查、应用和登记所选组件，但仍校验所有已应用步骤的正文哈希。
 
 `check` 与 `status` 共用只读检查；默认显示待办、冲突和建议，无待办时一行输出，`--verbose` 显示完整结果（仅支持这两个命令）。已登记且正文哈希未变的步骤不再调用 `check`，显示“已登记（未复查）”，避免反复检查字体等偏好；未登记步骤仍检查，所有已登记步骤仍校验正文哈希。
 

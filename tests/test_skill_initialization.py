@@ -30,6 +30,9 @@ class InitializationTests(unittest.TestCase):
             for package in ['zsh', 'git', 'config', 'ssh', 'claude', 'codex', 'gemini', 'klaude']:
                 (repo / package).mkdir()
             shutil.copytree(ROOT / 'config/.config/herdr-app', repo / 'config/.config/herdr-app')
+            rex_source = repo / 'config/.config/rex/init.lua'
+            rex_source.parent.mkdir(parents=True)
+            shutil.copyfile(ROOT / 'config/.config/rex/init.lua', rex_source)
             layout = home / '.config/herdr-app/layouts/main.json'
             layout.parent.mkdir(parents=True)
             layout.write_text('{"children":[{"content":{"mod":"sheet-tabs"}}]}')
@@ -127,6 +130,9 @@ class InitializationTests(unittest.TestCase):
                 patch('platform.mac_ver', return_value=('26.0', ('', '', ''), 'arm64')),
             ):
                 runner.execute(repo, home, 'init')
+                rex_target = home / '.config/rex/init.lua'
+                self.assertTrue(rex_target.is_symlink())
+                self.assertEqual(rex_target.resolve(), rex_source.resolve())
                 installed_count = len(calls)
                 backups = sorted((home / '.local/state/dotfiles/backups').glob('*'))
                 tinycast = home / '.config/tinycast/settings.json'

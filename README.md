@@ -22,7 +22,7 @@ dotfiles/
   Brewfile                  # Homebrew 包声明
   zsh/                      # .zshrc、别名、函数
   git/                      # .gitconfig（含条件 include）
-  config/.config/           # ghostty、jj、karabiner、ripgrep、zed 等
+  config/.config/           # rex、ghostty、jj、karabiner、ripgrep、zed 等
   ssh/                      # SSH 配置
   claude/.claude/           # Claude Code statusline
   codex/.codex/             # Codex / Klaude 共享指令 AGENTS.md
