@@ -27,9 +27,8 @@ class InitializationTests(unittest.TestCase):
             for directory in ['scripts', 'templates', 'updates']:
                 shutil.copytree(ROOT / directory, repo / directory, ignore=shutil.ignore_patterns('__pycache__'))
             shutil.copyfile(ROOT / 'Skillfile.json', repo / 'Skillfile.json')
-            for package in ['zsh', 'git', 'config', 'ssh', 'claude', 'codex', 'gemini', 'klaude']:
+            for package in ['zsh', 'git', 'config', 'ssh', 'codex', 'gemini', 'klaude']:
                 (repo / package).mkdir()
-            shutil.copytree(ROOT / 'config/.config/herdr-app', repo / 'config/.config/herdr-app')
             shutil.copytree(ROOT / 'zsh/.config', repo / 'zsh/.config')
             rex_source = repo / 'config/.config/rex/init.lua'
             rex_source.parent.mkdir(parents=True)
@@ -98,6 +97,7 @@ class InitializationTests(unittest.TestCase):
                 if command[0] != 'npx':
                     return original_run(command, **kwargs)
                 self.assertEqual(command[3], 'add')
+                self.assertEqual(command[5:9], ['--global', '--agent', 'codex', '--skill'])
                 self.assertEqual(command[2], 'skills@latest')
                 source = by_repository[command[4]]
                 calls.append(source['repository'])
@@ -111,9 +111,6 @@ class InitializationTests(unittest.TestCase):
                     target = home / '.agents/skills' / name
                     target.mkdir(parents=True)
                     (target / 'SKILL.md').write_text('installed')
-                    client = home / '.claude/skills' / name
-                    client.parent.mkdir(parents=True, exist_ok=True)
-                    client.symlink_to(target)
                     if source['repository'] == installer.LARK_SOURCE:
                         self.assertNotIn('--json', command)
                         records['skills'][name] = {
@@ -151,9 +148,9 @@ class InitializationTests(unittest.TestCase):
             state = json.loads((home / '.local/state/dotfiles/updates.json').read_text())
             self.assertTrue(state['initialized'])
             components = json.loads((repo / 'updates/components.json').read_text())
-            herdr_update = '20261205-001-herdr-default-layout'
-            retired = {name for name, kind in components.items() if kind == 'herdr' and name < '20261103'}
-            self.assertIn(herdr_update, state['completed'])
+            retired = {name for name, kind in components.items() if kind == 'herdr' and name != '20261103-001-remove-herdr-config' and name < '20270101'}
+            self.assertIn('20270101-005-retire-herdr', state['completed'])
+            self.assertFalse((home / '.claude').exists())
             self.assertTrue(retired.isdisjoint(state['completed']))
             self.assertEqual(set(calls), {s['repository'] for s in sources})
             self.assertEqual({p.name for p in (home / '.agents/skills').iterdir()}, names)
@@ -166,8 +163,7 @@ class InitializationTests(unittest.TestCase):
             self.assertTrue((home / '.gemini/config/skills').samefile(home / '.agents/skills'))
             self.assertTrue((home / '.gemini/config/rules/lark-whiteboard-style.md').samefile(gemini_rule))
             program = home / '.config/herdr-app/programs.json'
-            self.assertFalse(program.is_symlink())
-            self.assertEqual(json.loads(program.read_text())['programs']['klaude']['run'], ['klaude'])
+            self.assertFalse(os.path.lexists(program))
 
 
 if __name__ == '__main__':

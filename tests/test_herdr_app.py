@@ -20,10 +20,7 @@ class HerdrAppTests(unittest.TestCase):
         self.repo = self.root / 'repo'
         self.home = self.root / 'home'
         self.home.mkdir()
-        shutil.copytree(ROOT / 'config/.config/herdr-app', self.repo / 'config/.config/herdr-app')
-        historical = self.repo / 'config/.config/herdr-app'
-        shutil.copytree(ROOT / 'archive/herdr-app', historical, dirs_exist_ok=True)
-        shutil.copy2(ROOT / 'templates/herdr-programs.json', historical / 'programs.json')
+        shutil.copytree(ROOT / 'archive/herdr-app', self.repo / 'config/.config/herdr-app')
 
     def apply(self):
         with redirect_stdout(io.StringIO()):

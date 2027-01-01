@@ -35,10 +35,6 @@ class MultiSourceTests(unittest.TestCase):
         target = self.home / '.agents/skills' / name
         target.mkdir(parents=True, exist_ok=True)
         (target / 'SKILL.md').write_text('installed')
-        client = self.home / '.claude/skills' / name
-        client.parent.mkdir(parents=True, exist_ok=True)
-        if not client.is_symlink():
-            client.symlink_to(target)
         records = json.loads(self.lock.read_text()) if self.lock.exists() else {'skills': {}}
         records['skills'][name] = {'source': source, 'ref': ref}
         self.lock.write_text(json.dumps(records))
@@ -48,6 +44,7 @@ class MultiSourceTests(unittest.TestCase):
         def cli_run(command, **kwargs):
             source = next(s for s in installer.sources(self.config) if s['repository'] == command[4])
             self.assertEqual(command[:4], ['npx', '--yes', 'skills@latest', 'add'])
+            self.assertEqual(command[5:9], ['--global', '--agent', 'codex', '--skill'])
             selected = command[command.index('--skill')+1:-2]
             self.assertEqual(selected, source['enabled'])
             calls.append(source['repository'])
@@ -63,6 +60,7 @@ class MultiSourceTests(unittest.TestCase):
         with patch.object(installer.subprocess, 'run', side_effect=cli_run), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(installer.install(self.repo, self.home, update=True), 0)
         self.assertEqual(calls, ['own/skills', 'third/skills'] * 2)
+        self.assertFalse((self.home / '.claude').exists())
 
     def test_sha_ref_migrates_but_check_is_read_only(self):
         self.installed('own-skill', 'own/skills', 'a'*40)
@@ -117,7 +115,7 @@ class MultiSourceTests(unittest.TestCase):
             self.assertEqual(installer.install(self.repo, self.home, update=True), 2)
         self.assertEqual((target / 'SKILL.md').read_text(), 'personal')
 
-    def test_legacy_commit_links_migrate_even_without_source_content(self):
+    def test_legacy_shared_commit_links_migrate_without_touching_claude(self):
         self.config = {'version': 1, 'repository': 'inspirepan/agent-skills', 'enabled': ['commit']}
         self.save()
         canonical = self.home / '.agents/skills/commit'
@@ -125,14 +123,13 @@ class MultiSourceTests(unittest.TestCase):
         canonical.parent.mkdir(parents=True)
         client.parent.mkdir(parents=True)
         target = self.repo / 'skills/commit'
-        for has_content, has_client in [(True, True), (False, True), (False, False)]:
-            with self.subTest(has_content=has_content, has_client=has_client):
+        for has_content in (True, False):
+            with self.subTest(has_content=has_content):
                 if has_content:
                     target.mkdir(parents=True)
                     (target / 'SKILL.md').write_text('original')
                 canonical.symlink_to(target)
-                if has_client:
-                    client.symlink_to(canonical)
+                client.symlink_to(canonical)
                 self.assertEqual(installer.plan(self.repo, self.home)[1:], (['commit'], []))
                 backups = self.home / '.local/state/dotfiles/backups'
                 before = set(backups.iterdir()) if backups.exists() else set()
@@ -141,12 +138,12 @@ class MultiSourceTests(unittest.TestCase):
                     self.assertEqual(installer.install(self.repo, self.home, check=True), 0)
                 run.assert_not_called()
                 self.assertTrue(canonical.is_symlink())
-                self.assertEqual(client.is_symlink(), has_client)
+                self.assertEqual(client.readlink(), canonical)
                 self.assertEqual(set(backups.iterdir()) if backups.exists() else set(), before)
                 self.assertEqual(self.lock.read_bytes() if self.lock.exists() else None, lock_before)
                 def cli_run(command, **kwargs):
                     self.assertFalse(os.path.lexists(canonical))
-                    self.assertFalse(os.path.lexists(client))
+                    self.assertEqual(client.readlink(), canonical)
                     self.installed('commit', 'inspirepan/agent-skills')
                     return type('Result', (), {'returncode': 0})()
                 output = io.StringIO()
@@ -155,7 +152,8 @@ class MultiSourceTests(unittest.TestCase):
                 backup, = set(backups.iterdir()) - before
                 self.assertIn(str(backup), output.getvalue())
                 self.assertEqual(os.readlink(backup / 'shared-link'), str(target))
-                self.assertEqual((backup / 'claude-link').is_symlink(), has_client)
+                self.assertEqual(list(backup.iterdir()), [backup / 'shared-link'])
+                self.assertEqual(client.readlink(), canonical)
                 self.assertEqual(installer.plan(self.repo, self.home)[1:], ([], []))
                 # Reset only the isolated CLI fixture for the next case.
                 client.unlink()
@@ -171,19 +169,13 @@ class MultiSourceTests(unittest.TestCase):
         self.config = {'version': 1, 'repository': 'inspirepan/agent-skills', 'enabled': ['commit']}
         self.save()
         canonical = self.home / '.agents/skills/commit'
-        client = self.home / '.claude/skills/commit'
         canonical.parent.mkdir(parents=True)
-        client.parent.mkdir(parents=True)
-        for case in ['directory', 'other-link', 'client-directory', 'client-link', 'foreign-lock', 'other-source']:
+        for case in ['directory', 'other-link', 'foreign-lock', 'other-source']:
             with self.subTest(case=case):
                 if case == 'directory':
                     canonical.mkdir()
                 else:
                     canonical.symlink_to(self.home / 'elsewhere' if case == 'other-link' else self.repo / 'skills/commit')
-                if case == 'client-directory':
-                    client.mkdir()
-                elif case == 'client-link':
-                    client.symlink_to(self.home / 'elsewhere')
                 if case == 'foreign-lock':
                     self.lock.write_text('{"skills": {"commit": {"source": "someone/else"}}}')
                 self.config['repository'] = 'someone/else' if case == 'other-source' else 'inspirepan/agent-skills'
@@ -197,11 +189,37 @@ class MultiSourceTests(unittest.TestCase):
                     canonical.unlink()
                 else:
                     canonical.rmdir()
-                if client.is_symlink():
-                    client.unlink()
-                elif client.exists():
-                    client.rmdir()
                 self.lock.write_text('{"skills": {}}')
+
+    def test_independent_claude_content_is_ignored_and_preserved(self):
+        client = self.home / '.claude/skills/own-skill'
+        client.mkdir(parents=True)
+        (client / 'SKILL.md').write_text('personal')
+        self.installed('own-skill', 'own/skills')
+        self.installed('external', 'third/skills')
+        self.assertEqual(installer.plan(self.repo, self.home)[1:], ([], []))
+
+        def cli_run(command, **kwargs):
+            self.assertEqual(command[5:9], ['--global', '--agent', 'codex', '--skill'])
+            return type('Result', (), {'returncode': 0})()
+
+        with patch.object(installer.subprocess, 'run', side_effect=cli_run) as run, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(installer.install(self.repo, self.home, update=True), 0)
+        self.assertEqual(run.call_count, 2)
+        self.assertEqual((client / 'SKILL.md').read_text(), 'personal')
+
+    def test_owned_lock_does_not_allow_replacing_shared_regular_file(self):
+        self.installed('external', 'third/skills')
+        target = self.home / '.agents/skills/own-skill'
+        target.write_text('personal')
+        records = json.loads(self.lock.read_text())
+        records['skills']['own-skill'] = {'source': 'own/skills'}
+        self.lock.write_text(json.dumps(records))
+        self.assertEqual(installer.plan(self.repo, self.home)[1:], ([], ['own-skill']))
+        with patch.object(installer.subprocess, 'run') as run, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(installer.install(self.repo, self.home), 2)
+        run.assert_not_called()
+        self.assertEqual(target.read_text(), 'personal')
 
 
 if __name__ == '__main__':

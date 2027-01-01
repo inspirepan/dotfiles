@@ -32,6 +32,13 @@ class HerdrDefaultLayoutTests(unittest.TestCase):
         self.repo = self.root / 'repo'
         for name in ('config', 'archive/herdr-app', 'templates'):
             shutil.copytree(ROOT / name, self.repo / name, symlinks=True)
+        archive = ROOT / 'archive/herdr-app'
+        for name in LINKS:
+            target = self.repo / 'config' / CONFIG / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(archive / name, target)
+        shutil.copy2(archive / 'programs.json', self.repo / 'templates/herdr-programs.json')
+        (self.repo / 'templates/herdr-settings.json').write_text(json.dumps({'theme': THEME}))
         updates = self.repo / 'updates'
         updates.mkdir()
         components = json.loads((ROOT / 'updates/components.json').read_text())

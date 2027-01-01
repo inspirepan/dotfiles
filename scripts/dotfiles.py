@@ -17,7 +17,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
-STOW_PACKAGES = ("zsh", "git", "config", "ssh", "claude", "codex", "gemini", "klaude")
+STOW_PACKAGES = ("zsh", "git", "config", "ssh", "codex", "gemini", "klaude")
 
 
 def read_state(path):
@@ -117,7 +117,7 @@ def execute(repository, home, mode, components=(), verbose=False):
                 if pending:
                     messages.append("技能待同步：" + ", ".join(pending) + "；建议运行 scripts/setup-skills.sh --update。")
                 for name in conflicts:
-                    messages.append(f"技能冲突：{name}；建议检查 ~/.agents/skills/{name} 与 Claude skills 入口（含 CLAUDE_CONFIG_DIR），比较来源和个人内容，确认并备份后再处理。")
+                    messages.append(f"技能冲突：{name}；建议检查 ~/.agents/skills/{name}，比较来源和个人内容，确认并备份后再处理。")
                 if verbose and not pending and not conflicts:
                     messages.append("技能检查通过：本地来源、入口和旧 SHA ref；未联网检查最新版。")
             if not components:

@@ -57,14 +57,13 @@ def load_config(repository):
     return config
 
 
-def legacy_commit(repository, source, name, canonical, client):
+def legacy_commit(repository, source, name, canonical):
     target = (repository / "skills/commit").resolve()
     return (
         name == "commit"
         and source["repository"] == "inspirepan/agent-skills"
         and canonical.is_symlink()
         and canonical.resolve() == target
-        and (not os.path.lexists(client) or (client.is_symlink() and client.resolve() == target))
     )
 
 
@@ -74,24 +73,19 @@ def plan(repository, home):
     lock_path = Path(state_home) / "skills/.skill-lock.json" if state_home else home / ".agents/.skill-lock.json"
     lock = json.loads(lock_path.read_text()).get("skills", {}) if lock_path.exists() else {}
     shared = home / ".agents/skills"
-    claude = Path(os.environ.get("CLAUDE_CONFIG_DIR", str(home / ".claude"))).expanduser() / "skills"
     pending, conflicts = [], []
     for source in sources(config):
         for name in source["enabled"]:
-            canonical, client = shared / name, claude / name
+            canonical = shared / name
             record = lock.get(name, {})
             owned = any(matches_source(origin, name, record) for origin in [source["repository"], *source.get("replaces", [])])
-            if (not record or owned) and legacy_commit(repository, source, name, canonical, client):
+            if (not record or owned) and legacy_commit(repository, source, name, canonical):
                 pending.append(name)
                 continue
-            foreign_client = os.path.lexists(client) and not (
-                canonical.exists() and client.is_symlink() and client.resolve() == canonical.resolve()
-            )
-            if (os.path.lexists(canonical) and (not owned or canonical.is_symlink())) or foreign_client:
+            if os.path.lexists(canonical) and (not owned or canonical.is_symlink() or not canonical.is_dir()):
                 conflicts.append(name)
             elif (
                 not (canonical / "SKILL.md").is_file()
-                or not (client / "SKILL.md").is_file()
                 or not matches_source(source["repository"], name, record)
                 or re.fullmatch(r"[0-9a-fA-F]{40}", record.get("ref") or "")
             ):
@@ -102,7 +96,7 @@ def plan(repository, home):
 def install(repository, home, check=False, update=False):
     config, pending, conflicts = plan(repository, home)
     for name in conflicts:
-        print(f"保留个人技能：{name}（来源未授权接管，或客户端是独立内容）", flush=True)
+        print(f"保留个人技能：{name}（共享入口不属于可接管的受管目录）", flush=True)
     for source in sources(config):
         selected = [name for name in source["enabled"] if name not in conflicts and (update or name in pending)]
         if not selected:
@@ -112,16 +106,13 @@ def install(repository, home, check=False, update=False):
             continue
         for name in selected:
             canonical = home / ".agents/skills" / name
-            client = Path(os.environ.get("CLAUDE_CONFIG_DIR", str(home / ".claude"))).expanduser() / "skills" / name
-            if legacy_commit(repository, source, name, canonical, client):
+            if legacy_commit(repository, source, name, canonical):
                 backups = home / ".local/state/dotfiles/backups"
                 backups.mkdir(parents=True, exist_ok=True)
                 backup = Path(tempfile.mkdtemp(prefix="legacy-commit-", dir=backups))
-                if client.is_symlink():
-                    shutil.move(str(client), backup / "claude-link")
                 shutil.move(str(canonical), backup / "shared-link")
                 print(f"旧 commit 入口已备份：{backup}", flush=True)
-        command = ["npx", "--yes", "skills@latest", "add", source["repository"], "--global", "--agent", "codex", "claude-code", "--skill", *selected, "--yes"]
+        command = ["npx", "--yes", "skills@latest", "add", source["repository"], "--global", "--agent", "codex", "--skill", *selected, "--yes"]
         if source["repository"] != LARK_SOURCE:
             command.append("--json")
         result = subprocess.run(command, env={**os.environ, "HOME": str(home), "DO_NOT_TRACK": "1"}, capture_output=True, text=True)

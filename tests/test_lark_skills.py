@@ -69,10 +69,6 @@ class LarkSkillsTests(unittest.TestCase):
         target = self.home / '.agents/skills' / name
         target.mkdir(parents=True, exist_ok=True)
         (target / 'SKILL.md').write_text(name)
-        client = self.home / 'claude/skills' / name
-        client.parent.mkdir(parents=True, exist_ok=True)
-        if not client.is_symlink():
-            client.symlink_to(target)
         if record is not None:
             self.records[name] = record
         self.lock.write_text(json.dumps({'skills': self.records}))
@@ -88,6 +84,7 @@ class LarkSkillsTests(unittest.TestCase):
         self.assertNotIn('*', command)
         if command[3] == 'add':
             self.assertEqual(command[4], installer.LARK_SOURCE)
+            self.assertEqual(command[5:9], ['--global', '--agent', 'codex', '--skill'])
             self.assertNotIn('--json', command)
             selected = command[command.index('--skill') + 1:command.index('--yes', 2)]
             self.assertEqual(selected, self.enabled)
@@ -98,7 +95,9 @@ class LarkSkillsTests(unittest.TestCase):
             self.assertIn('codex', command)
             self.assertIn('claude-code', command)
             for name in command[4:command.index('--global')]:
-                (self.home / 'claude/skills' / name).unlink()
+                client = self.home / 'claude/skills' / name
+                if client.is_symlink():
+                    client.unlink()
                 shutil.rmtree(self.home / '.agents/skills' / name)
                 del self.records[name]
             self.lock.write_text(json.dumps({'skills': self.records}))
@@ -108,6 +107,9 @@ class LarkSkillsTests(unittest.TestCase):
         self.install_enabled()
         for name in EXTRAS:
             self.installed(name, self.record(name))
+        client = self.home / 'claude/skills' / EXTRAS[0]
+        client.parent.mkdir(parents=True)
+        client.symlink_to(self.home / '.agents/skills' / EXTRAS[0])
         for name, record in [('lark-personal', None), ('lark-other', {'source': 'personal/skills'})]:
             self.installed(name, record)
         self.installed('unrelated', self.record('unrelated'))
@@ -115,6 +117,7 @@ class LarkSkillsTests(unittest.TestCase):
             self.assertFalse(step.check(self.repo, self.home))
             step.apply(self.repo, self.home)
             self.assertEqual(len(self.calls), 1)
+            self.assertFalse(os.path.lexists(client))
             self.assertEqual(self.calls[0][4:self.calls[0].index('--global')], EXTRAS)
             self.assertTrue(step.check(self.repo, self.home))
             step.apply(self.repo, self.home)

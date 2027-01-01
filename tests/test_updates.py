@@ -135,13 +135,13 @@ class UpdateTests(unittest.TestCase):
                 output = self.run_updates(mode, ['agents'])
                 self.assertIn('技能冲突：commit', output)
                 self.assertIn('~/.agents/skills/commit', output)
-                self.assertIn('Claude', output)
+                self.assertNotIn('Claude', output)
                 self.assertIn('待执行：001', output)
             run.assert_not_called()
         self.assertEqual(sorted(self.root.rglob('*')), before)
         self.assertEqual((target / 'SKILL.md').read_text(), 'personal')
 
-    def test_skill_pending_and_independent_claude_conflict(self):
+    def test_skill_pending_ignores_independent_claude_client(self):
         self.config()
         output = self.run_updates('check')
         self.assertIn('技能待同步：demo', output)
@@ -149,7 +149,7 @@ class UpdateTests(unittest.TestCase):
         self.install_record()
         self.skill('.agents/skills/demo')
         client = self.skill('.claude/skills/demo')
-        self.assertIn('技能冲突：demo', self.run_updates('status'))
+        self.assertNotIn('技能冲突：demo', self.run_updates('status'))
         self.assertEqual((client / 'SKILL.md').read_text(), 'personal')
 
     @unittest.skipUnless(shutil.which('stow'), 'GNU Stow is required')
@@ -625,15 +625,16 @@ class UpdateTests(unittest.TestCase):
             self.assertEqual(installer.install(self.repo, self.home, update=True), 2)
         run.assert_not_called()
 
-    def test_independent_claude_skill_blocks_managed_canonical_update(self):
+    def test_independent_claude_skill_is_not_an_install_target(self):
         self.config()
         self.install_record()
         self.skill('.agents/skills/demo')
-        self.skill('.claude/skills/demo')
-        self.assertEqual(installer.plan(self.repo, self.home)[2], ['demo'])
-        with patch.object(installer.subprocess, 'run') as run, contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(installer.install(self.repo, self.home, update=True), 2)
-        run.assert_not_called()
+        client = self.skill('.claude/skills/demo')
+        self.assertEqual(installer.plan(self.repo, self.home)[1:], ([], []))
+        with patch.object(installer.subprocess, 'run', return_value=installer.subprocess.CompletedProcess([], 0)) as run:
+            self.assertEqual(installer.install(self.repo, self.home, update=True), 0)
+        self.assertEqual(run.call_args.args[0][5:9], ['--global', '--agent', 'codex', '--skill'])
+        self.assertEqual((client / 'SKILL.md').read_text(), 'personal')
 
     def test_cli_gets_unpinned_source_and_selection(self):
         self.config()
@@ -641,10 +642,7 @@ class UpdateTests(unittest.TestCase):
             self.assertEqual(command[:5], ['npx', '--yes', 'skills@latest', 'add', 'test/skills'])
             self.assertEqual(command[-4:], ['--skill', 'demo', '--yes', '--json'])
             self.install_record()
-            canonical = self.skill('.agents/skills/demo')
-            client = self.home / '.claude/skills/demo'
-            client.parent.mkdir(parents=True)
-            client.symlink_to(canonical)
+            self.skill('.agents/skills/demo')
             return type('Result', (), {'returncode': 0})()
         with patch.object(installer.subprocess, 'run', side_effect=install), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(installer.install(self.repo, self.home), 0)
@@ -663,10 +661,7 @@ class UpdateTests(unittest.TestCase):
         record = json.loads(lock.read_text())
         record['skills']['demo']['ref'] = 'a'*40
         lock.write_text(json.dumps(record))
-        canonical = self.skill('.agents/skills/demo')
-        client = self.home / '.claude/skills/demo'
-        client.parent.mkdir(parents=True)
-        client.symlink_to(canonical)
+        self.skill('.agents/skills/demo')
         (self.repo / 'scripts').mkdir()
         shutil.copyfile(ROOT / 'scripts/install-skills.py', self.repo / 'scripts/install-skills.py')
         shutil.copyfile(ROOT / 'updates/20261024-005-latest-skills.py', self.repo / 'updates/20261024-005-latest-skills.py')

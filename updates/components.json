@@ -37,5 +37,7 @@
   "20270101-002-agents-instructions": "agents",
   "20270101-003-rex-config": "rex",
   "20270101-004-zsh-core": "zsh",
-  "20270101-006-rex-terminal": "rex"
+  "20270101-005-retire-herdr": "herdr",
+  "20270101-006-rex-terminal": "rex",
+  "20270101-007-retire-claude": "agents"
 }

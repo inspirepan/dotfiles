@@ -81,11 +81,9 @@ _jj_theme_vcs_info() {
 
 _jj_theme_agent_info() {
   local parts=()
-  [[ -f CLAUDE.md ]] && parts+=("CLAUDE.md")
   [[ -f AGENTS.md ]] && parts+=("AGENTS.md")
   local skill_count=0
   [[ -d .agents/skills ]] && (( skill_count += $(find .agents/skills -maxdepth 1 -mindepth 1 -type d 2>/dev/null | wc -l) ))
-  [[ -d .claude/skills ]] && (( skill_count += $(find .claude/skills -maxdepth 1 -mindepth 1 -type d 2>/dev/null | wc -l) ))
   [[ "$skill_count" -gt 0 ]] && parts+=("${skill_count} skills")
   [[ ${#parts[@]} -gt 0 ]] && echo " %F{8}(${(j:, :)parts})%f"
 }

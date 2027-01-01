@@ -6,12 +6,12 @@
 - 日常检查只调用未登记步骤的 `check`；已登记且正文哈希未变的步骤显示“已登记（未复查）”，不反复检查字体等偏好。所有已登记步骤仍校验正文哈希，`update/init` 继续按原流程检查和应用配置。
 - 全量检查独立检查技能本地来源、入口和旧 SHA ref，并对现有 Stow 包运行 `stow --simulate --verbose=1 --no-folding`；遵守 Stow 默认、全局和包内忽略规则，识别已有目录折叠链接。技能检查不联网确认最新版；Stow 预演列出待建链接或冲突，缺少 GNU Stow 会报错。
 - 普通文件或错误链接先比较、合并并备份，目录链接先确认归属；检查命令不会覆盖内容、安装技能或创建本机状态。
-- 单独检查或更新：`scripts/dotfiles.sh status --component rex`、`scripts/dotfiles.sh update --component rex`；可选 `agents`（共享指令与技能）、`karabiner`、`codexbar`、`herdr`、`tinycast`、`rex`、`zsh`，可重复指定 `--component`。
+- 单独检查或更新：`scripts/dotfiles.sh status --component rex`、`scripts/dotfiles.sh update --component rex`；可选 `agents`（共享指令与技能）、`karabiner`、`codexbar`、`herdr`（仅迁移）、`tinycast`、`rex`、`zsh`，可重复指定 `--component`。
 - 不指定组件仍全量运行；`init` 不支持组件筛选。各组件共用本机记录 `~/.local/state/dotfiles/updates.json`，不入库。
 - 组件检查仅检查所选组件的未登记步骤，选中 `agents` 时也检查技能；组件模式跳过 Stow 只读预演，检查全部链接请运行不带 `--component` 的 `status/check`。
 - `status/check` 保留原退出语义：发现待办或冲突仍可返回 0；读取、验证或执行检查失败时非零退出，需同时查看输出。
 - 更新按 `updates/` 文件顺序运行；每台机器独立保存验证记录；失败停在当前步骤，解决后原命令重试。
-- Claude / Codex 共用 MD 已列为首个步骤；遇到有不同内容的本机 MD 会停止，合并后重试，不覆盖。
+- Codex、Klaude 和 Gemini 共用 `codex/.codex/AGENTS.md`。遇到个人指令差异先合并。
 - 新增配置变化时同时新增更新步骤，格式见 `updates/README.md`。
 
 # 新 Mac 设置指南
@@ -135,7 +135,6 @@ scripts/dotfiles.sh init
 - `~/.config/ghostty/config` -> `dotfiles/config/.config/ghostty/config`
 - `~/.config/ghostty/themes/blue-light` -> `dotfiles/config/.config/ghostty/themes/blue-light`
 - `~/.config/ghostty/themes/blue-light-dark` -> `dotfiles/config/.config/ghostty/themes/blue-light-dark`
-- `~/.config/herdr-app/keys.json` 和 `~/.config/herdr-app/themes/blue-light*.json` -> `dotfiles/config/.config/herdr-app/` 中的对应文件
 - `~/.warp/themes/blue-light.yaml` -> `dotfiles/config/.warp/themes/blue-light.yaml`
 - `~/.warp/themes/blue-light-dark.yaml` -> `dotfiles/config/.warp/themes/blue-light-dark.yaml`
 - `~/.config/ripgrep/config` -> `dotfiles/config/.config/ripgrep/config`
@@ -146,7 +145,6 @@ scripts/dotfiles.sh init
 - `~/.config/karabiner/karabiner.json` -> `dotfiles/config/.config/karabiner/karabiner.json`
 - `~/.config/git/ignore` -> `dotfiles/config/.config/git/ignore`
 - `~/.ssh/config` -> `dotfiles/ssh/.ssh/config`
-- `~/.claude/statusline.sh` -> `dotfiles/claude/.claude/statusline.sh`
 - `~/.codex/AGENTS.md` -> `dotfiles/codex/.codex/AGENTS.md`
 - `~/.gemini/AGENTS.md` -> `dotfiles/gemini/.gemini/AGENTS.md` -> `dotfiles/codex/.codex/AGENTS.md`
 - `~/.gemini/config/AGENTS.md` -> `dotfiles/gemini/.gemini/config/AGENTS.md` -> `dotfiles/codex/.codex/AGENTS.md`
@@ -157,11 +155,10 @@ scripts/dotfiles.sh init
 
 `~/.zshrc` 是本机普通文件，首行 `source "$HOME/.config/zsh/dotfiles.zsh"`。安装器追加内容只留本机。已有设备运行 `scripts/dotfiles.sh update --component zsh`；若提示个人文件冲突，先备份，再保留加载行和本机专用段落，避免重复加载旧核心。
 
-其他 Stow 冲突先比较、合并并备份，不要直接使用 `--adopt`。处理完执行 `stow --no-folding -t ~ zsh git config ssh claude codex gemini klaude`。
+其他 Stow 冲突先比较、合并并备份，不要直接使用 `--adopt`。处理完执行 `stow --no-folding -t ~ zsh git config ssh codex gemini klaude`。
 
 `Klaude`、Codex 与 Gemini（Antigravity）共用 `codex/.codex/AGENTS.md`；只修改这一份指令。已有设备运行 `scripts/dotfiles.sh update --component agents`，将指向仓库旧路径的 `~/.claude/CLAUDE.md` 链接移到备份目录，保留个人文件。`gemini` Stow 包维护 `AGENTS.md` 与 `config/rules/lark-whiteboard-style.md`，不接管认证、模型或其他本机状态。若 `~/.codex/AGENTS.md`、`~/.gemini/AGENTS.md` 或 `~/.gemini/config/AGENTS.md` 已是普通文件，先比较并合并需要保留的内容，再移走原文件，运行对应的 `stow --no-folding -t ~ codex gemini`；不要强制覆盖。
 
-Claude Code 的 `settings.json` 不入库（会被频繁改写）；Phase 4 从无凭证模板合并 statusline、模型和插件偏好。
 Klaude YAML 仅保存模型选择与 provider 开关，禁止加入明文凭证。`/model` 修改可能同步到仓库，提交前检查差异。
 
 ### Rex 与 Ghostty 并存
@@ -182,21 +179,10 @@ Klaude YAML 仅保存模型选择与 provider 开关，禁止加入明文凭证�
 - 若更新提示同步文件缺少本机键位，先在 **Backup → Settings File** 关闭再开启同步。已有文件先备份，再选 **Replace** 写出本机设置，随后退出 Tinycast 并重跑更新。新设备首次启用同步时选 **Import**。
 - 若 Raycast 仍占用相同快捷键，退出 Raycast 并关闭其登录时启动。
 
-### Herdr 桌面版使用默认布局
+### 已有设备停用 Herdr 与 Claude Code
 
-- 使用 Herdr 自带的 `main` 布局。快捷键和 Blue Light 深浅主题文件使用链接，主题选择合并到本机 `settings.json`，Klaude 启动入口合并到本机 `programs.json`。
-- `Cmd+T` 新建标签页，`Cmd+N` 新建 space，`Cmd+K` 向终端发送 `Ctrl+L`。
-- 更新不需要 Herdr 首次启动，也不运行旧布局迁移。已有个人布局留在本机；旧的仓库 mod 和 Tokyo Night 主题链接转成本机副本，以保留个人布局的引用。
-
-在 Apple 芯片 Mac 上安装桌面版、拉取 dotfiles，再应用配置。用过旧版 dotfiles 配置的设备，先退出 Herdr 窗口，避免 App 在拉取时把旧设置写回仓库。
-
-```bash
-brew install --cask herdr-app
-cd ~/code/dotfiles
-scripts/dotfiles.sh update --component herdr
-```
-
-新设备执行 `scripts/dotfiles.sh init` 时已包含配置更新。曾使用 `klaude` 布局的设备，在 Herdr 运行时执行 `herdr-app do layout.switch '{"name":"main"}'` 切回默认布局。使用 Klaude 启动入口前，确认 `klaude` 已安装。
+- `scripts/dotfiles.sh update --component herdr --component agents`：受管 Herdr 配置和状态栏脚本转为本机副本，备份受管 Claude 技能链接；不卸载应用或清除个人设置。
+- 旧集成用 `herdr integration status` 核对后，按客户端运行 `herdr integration uninstall <target>`。仅移除 Rex 的 Claude 集成用 `rex skill remove --agent claude`。
 
 ### 可选：公司自部署 GitLab
 
@@ -257,8 +243,6 @@ uv tool install llm
 
 ```bash
 npm i -g pnpm
-npm i -g @anthropic-ai/claude-code
-npm i -g @mariozechner/claude-trace
 npm i -g agent-browser
 npm i -g wrangler
 npm i -g pptxgenjs
@@ -268,49 +252,10 @@ agent-browser doctor --offline --quick
 # agent-browser install
 ```
 
-### Klaude 与 Claude Code
+### Klaude 与 Agent 工具
 
-Agent 配置仅维护这两个工具，不安装或迁移其他 agent 的配置。
-Klaude 已在 Phase 0 安装，模型偏好由 Phase 3 的 Stow 管理。当前主模型需要 `YOUTU_API_KEY`，
-回退模型需要 `OPENCODE_API_KEY`，放在 `~/.zshenv.secret` 中并加载；运行 `klaude agents` 确认可用。
-`klaude auth login` 可交互配置受支持的认证，但不要把模型 provider 名直接当成登录参数；认证文件不入库。
-配置中的 `opencode-go` 是 Klaude 的 provider 名称，不需要安装 OpenCode。
-
-Claude 模板为 `templates/claude-settings.json`，记录当前 Bedrock 后端、模型映射、主题、推理强度、插件和状态栏。
-这些模型 ID 必须在新机账号中可用；使用其他后端时调整非敏感设置，不要向模板写入凭证。
-模板不包含自动授权、跳过权限提示、机器路径或生成 hooks。
-
-先安装官方插件：
-
-```bash
-for plugin in pyright-lsp code-review frontend-design code-simplifier skill-creator; do
-  claude plugin install "$plugin@claude-plugins-official"
-done
-```
-
-合并模板，保留原有认证配置、hooks 和无关设置；备份保存在 `~/.claude/settings-backup.*`，含本机配置，不入库：
-
-```bash
-(
-  set -e
-  mkdir -p "$HOME/.claude"
-  backup_dir="$(mktemp -d "$HOME/.claude/settings-backup.XXXXXXXX")"
-  settings="$HOME/.claude/settings.json"
-  if [ -f "$settings" ]; then
-    cp -p "$settings" "$backup_dir/original.json"
-  else
-    printf '{}\n' > "$backup_dir/original.json"
-  fi
-  jq -s '.[0] * .[1]' "$backup_dir/original.json" \
-    ~/code/dotfiles/templates/claude-settings.json > "$backup_dir/merged.json"
-  cp "$backup_dir/merged.json" "$settings"
-)
-```
-
-凭证准备好后运行 `claude`，确认 Bedrock 登录、状态栏和插件正常。
-如果使用旧版 Herdr TUI，执行 `herdr integration install claude`，再用 `herdr integration status` 检查。
-这会生成并维护 SessionStart hook，不复制旧机器的 hook 文件或绝对路径。
-Klaude 在 Herdr 中无需复制 Claude hook；按实际支持情况检查侧栏状态。
+- `klaude config validate` 检查模型配置，使用 `klaude auth login` 登录。OpenCode 回退模型需要 `OPENCODE_API_KEY`。
+- 用 `command -v agy codex opencode rex agent-browser` 核对 CLI。启动 T3 Code 并设置 Antigravity 后重跑 `scripts/dotfiles.sh update --component agents` 以同步已有隔离目录的规则。
 
 可选恢复 GitHub CLI 别名：`gh alias set co 'pr checkout'`；认证仍由 `gh auth login` 管理。
 
@@ -348,17 +293,15 @@ vsce package
 ~/code/dotfiles/scripts/setup-skills.sh
 # Refresh enabled skills after adding entries or migrating sources.
 ~/code/dotfiles/scripts/setup-skills.sh --update
-# Routine updates for installed skills.
-npx skills update -g -y
 ```
 
-- Codex / klaude 读取 `~/.agents/skills/`；Gemini / Antigravity 通过 `20261203-002-gemini-shared-skills-and-rules` 将 `~/.gemini/config/skills` 整体链接到 `~/.agents/skills/`（同时将 `~/.gemini/config/rules` 链接进已存在的 T3 Code Antigravity 隔离目录）；Claude Code 使用 CLI 建立的链接。
-- GitHub 安装调用 `npx --yes skills@latest add <owner/repo> --global --agent codex claude-code --skill <启用项> --yes --json`；飞书官方 well-known 来源使用同样的显式技能选择，省略不支持的 `--json`。
-- 同步前检查已有目录与原生 `.skill-lock.json`；同名个人目录、独立 Claude 内容、断链保留，退出码 2，阻止增量步骤登记完成。
-- 唯一旧链接例外是 `commit`：共享入口必须是精确解析到当前仓库 `skills/commit` 的 symlink，Claude 入口缺失或 symlink 解析到同一目标，且无外来锁归属。即使正文已随拉取删除也可迁移；安装前用 `shutil.move` 备份链接到 `~/.local/state/dotfiles/backups/` 唯一目录并打印路径，不删除个人内容。备份链接不包含正文；正文由上游维护。
+- Codex / klaude 读取 `~/.agents/skills/`；Gemini / Antigravity 通过 `20261203-002-gemini-shared-skills-and-rules` 将 `~/.gemini/config/skills` 整体链接到 `~/.agents/skills/`（同时将 `~/.gemini/config/rules` 链接进已存在的 T3 Code Antigravity 隔离目录）。
+- GitHub 安装调用 `npx --yes skills@latest add <owner/repo> --global --agent codex --skill <启用项> --yes --json`；飞书官方 well-known 来源使用同样的显式技能选择，省略不支持的 `--json`。
+- 同步前检查已有目录与原生 `.skill-lock.json`；同名个人目录、断链保留，退出码 2，阻止增量步骤登记完成。
+- 唯一旧链接例外是 `commit`：共享入口必须是精确解析到当前仓库 `skills/commit` 的 symlink，且无外来锁归属。即使正文已随拉取删除也可迁移；安装前用 `shutil.move` 备份链接到 `~/.local/state/dotfiles/backups/` 唯一目录并打印路径，不删除个人内容。备份链接不包含正文；正文由上游维护。
 - 默认补齐缺项、迁移来源并解除旧 SHA ref；`--update` 即使已安装也刷新全部无冲突启用项。明确切换来源时用 `replaces` 声明原仓库，未登记或独立个人内容仍保留并报冲突。
 - `--check` 只读检查本地来源、布局与旧 SHA ref；不联网检查上游是否有更新，也不迁移旧链接。`dotfiles update` 只应用设备步骤，已完成步骤不因上游发布而强制重跑；005 承载解除锁定，006 承载 commit 启用，001..005 不改写。
-- 不直接编辑已安装副本；自有技能修改上游源码，日常统一运行 `npx skills update -g -y`，不再修改 SHA。
+- 不直接编辑已安装副本；自有技能修改上游源码，日常统一运行 `scripts/setup-skills.sh --update`，不再修改 SHA。
 - 安装器不会因启用列表缩小而卸载技能；定向设备清理步骤或手动 `npx skills remove` 明确选择技能与 Agent。
 - 2026-11-07 精简：设备步骤 `20261107-001-prune-global-skills` 仅移除全局 `playwright`（`openai/skills`）、`unslop`、`ketchup-video`、`no-comments`、`make-bot-ui`（后四项来自 `backnotprop/pstack`）。步骤固定已核对路径的 `skills@1.7.4`，仅卸载锁归属匹配的安装；其他来源或无锁记录的个人安装保留，独立个人入口报冲突。运行 `scripts/dotfiles.sh status --component agents`、`scripts/dotfiles.sh update --component agents` 检查并应用。
 - pstack 的安装范围由 `Skillfile.json` 明确列出，只含七条通用原则。已有设备运行 `scripts/dotfiles.sh update --component agents`。`20261118-001-prune-pstack-skills` 将已停用的同源技能及链接移入废纸篓，再用 `npx skills remove` 清理安装记录。
@@ -379,7 +322,6 @@ export YOUTU_API_KEY="..."  # Optional: image-gen
 # ... 其他密钥
 ```
 
-当前 Claude 模板使用 AWS Bedrock，需要自行配置 AWS 凭证与模型访问权限；不能只设置 `ANTHROPIC_API_KEY`。
 Klaude 的 provider 认证使用对应环境变量或支持该类型的 `klaude auth login`。不要复制认证 JSON 到 Stow 包，
 也不要把 AWS 凭证、API key 或登录状态写入模板。
 

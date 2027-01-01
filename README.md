@@ -23,11 +23,10 @@ dotfiles/
   git/                      # .gitconfig（含条件 include）
   config/.config/           # rex、ghostty、jj、karabiner、ripgrep、zed 等
   ssh/                      # SSH 配置
-  claude/.claude/           # Claude Code statusline
   codex/.codex/             # Codex / Klaude 共享指令 AGENTS.md
   gemini/.gemini/           # Gemini / Antigravity 全局 AGENTS.md（指向 Codex 的 AGENTS.md）与全局 rules
   klaude/.klaude/           # Klaude 模型选择与 provider 开关，无凭证
-  templates/                # Claude Code 等配置的合并片段
+  templates/                # Rex 桌面偏好及 Tinycast 快捷键
   omz-custom/               # 自定义 oh-my-zsh 主题（jj.zsh-theme）
   themes/                   # 自定义主题（VSCode、Ghostty）
   Skillfile.json            # npx skills 远程来源与 skill 名称清单
@@ -66,10 +65,10 @@ dotfiles/
 
 **自定义 zsh 提示符**（`omz-custom/themes/jj.zsh-theme`）：两行提示符，优先检测 jj 仓库（回退到 git），显示 change id、描述、diff 统计、距 trunk 的 commit 数、冲突/空提交标记、活动 bookmark。还会显示 agent 上下文（AGENTS.md、skills 数量）。
 
-**Commit skill**（`inspirepan/agent-skills`）：一个 Codex / Claude Code / klaude 的 [agent skill](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/claude-code-skills)，自动执行 `jj describe` / `jj split`，生成 Conventional Commit 格式的提交信息。它会检查工作区状态，推断出一个内聚的提交边界，干净地拆分变更。
+**Commit skill**（`inspirepan/agent-skills`）：Codex 和 Klaude 共用的技能，自动执行 `jj describe` / `jj split`，生成 Conventional Commit 格式的提交信息。它会检查工作区状态，推断出一个内聚的提交边界，干净地拆分变更。
 
 全部 46 项 skills（10 项自有、36 项第三方）在 `Skillfile.json` 中声明，由 `scripts/setup-skills.sh` 调用 `npx skills` 安装 / 刷新，
-安装给 Codex / Claude Code，Klaude 读取共享目录。`commit` 同样跟随上游；006 迁移已知旧链接，先备份到 `~/.local/state/dotfiles/backups/`，独立个人内容保留并报冲突。
+安装给 Codex，Klaude 读取共享目录。`commit` 同样跟随上游；006 迁移已知旧链接，先备份到 `~/.local/state/dotfiles/backups/`，独立个人内容保留并报冲突。
 
 ### Karabiner 按键映射
 
