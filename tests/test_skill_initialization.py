@@ -58,9 +58,10 @@ class InitializationTests(unittest.TestCase):
             sources = installer.sources(config)
             by_repository = {s['repository']: s for s in sources}
             names = {name for source in sources for name in source['enabled']}
-            self.assertEqual(len(config['enabled']), 9)
+            self.assertEqual(len(config['enabled']), 10)
             self.assertIn('commit', config['enabled'])
-            self.assertEqual(len(names), 45)
+            self.assertIn('prompt-engineering', config['enabled'])
+            self.assertEqual(len(names), 46)
             self.assertEqual(set(by_repository['backnotprop/pstack']['enabled']), {
                 'principle-boundary-discipline',
                 'principle-explain-the-number',

@@ -344,7 +344,7 @@ vsce package
 
 第三方技能用途与来源见 [第三方技能目录](third-party-skills.md)。旧清单、Jakub better 系列、精简后的 Emil 四项均已纳入初始化和增量更新，直接从上游安装。
 
-`inspirepan/agent-skills` 只维护自写和持续改写的技能（含 `commit`）；第三方正文保留在各自上游。`Skillfile.json` 的顶层记录 9 项自有技能，`sources` 记录 36 项第三方技能；只维护来源、启用列表与 `replaces`，不锁提交。全部 45 项统一通过最新版 Vercel Skills CLI 跟上游更新，下载、共享目录、Agent 链接与安装记录均由 CLI 管理。commit 正文迁出后，dotfiles 不再存技能正文。第三方通用能力优先使用 Anthropic 官方源。
+`inspirepan/agent-skills` 只维护自写和持续改写的技能（含 `commit`）；第三方正文保留在各自上游。`Skillfile.json` 的顶层记录 10 项自有技能，`sources` 记录 36 项第三方技能；只维护来源、启用列表与 `replaces`，不锁提交。全部 46 项统一通过最新版 Vercel Skills CLI 跟上游更新，下载、共享目录、Agent 链接与安装记录均由 CLI 管理。commit 正文迁出后，dotfiles 不再存技能正文。第三方通用能力优先使用 Anthropic 官方源。
 
 ```bash
 ~/code/dotfiles/scripts/setup-skills.sh --check

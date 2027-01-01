@@ -116,7 +116,7 @@ npx --yes skills@latest add https://open.feishu.cn/lark-cli/skills/regular --glo
 - `scripts/setup-skills.sh` 默认补齐缺项、迁移已声明来源并解除旧 SHA ref；`--update` 刷新全部无冲突启用项；`--check` 只读检查本地来源与布局，不承诺已是上游最新。
 - 日常更新运行 `npx skills update -g -y`；有迁移来源或新增启用项时运行 `scripts/setup-skills.sh --update`。
 - 独立个人内容不会自动接管。未登记的旧目录先比较，再备份并切换；本机 Emil 的旧目录已按用户确认备份。
-- `commit` 由自有来源 `inspirepan/agent-skills` 安装，dotfiles 不再保留其重复正文；清单共 9 项自有、36 项第三方，共 45 项。
+- `commit` 由自有来源 `inspirepan/agent-skills` 安装，dotfiles 不再保留其重复正文；清单共 10 项自有、36 项第三方，共 46 项。
 - 仅已知旧 commit 共享 symlink 精确解析到当前仓库 `skills/commit`（允许悬空）、Claude 入口缺失或 symlink 解析到同一目标，且无外来锁归属时，才先移动链接到 `~/.local/state/dotfiles/backups/` 唯一目录再安装；备份路径会打印。独立个人内容保留，`--check` 只读。
 
 ## 清单只维护来源与启用项，不锁提交

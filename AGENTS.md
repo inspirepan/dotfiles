@@ -41,7 +41,7 @@
 
 ## 共享技能与设备更新
 
-- 自写／改写技能正文在 `inspirepan/agent-skills`（含 commit）；第三方正文只在上游。9 项自有与 36 项第三方（共 45 项）统一由 `npx skills` 安装更新，跟上游最新版；dotfiles 只维护来源和启用项，不存技能正文、不锁提交。
+- 自写／改写技能正文在 `inspirepan/agent-skills`（含 commit）；第三方正文只在上游。10 项自有与 36 项第三方（共 46 项）统一由 `npx skills` 安装更新，跟上游最新版；dotfiles 只维护来源和启用项，不存技能正文、不锁提交。
 - `scripts/setup-skills.sh --check` 仅检查本地来源、布局和旧 SHA ref，不联网承诺已是最新；已有个人内容保留并返回 2，不得将冲突标为已完成。
 - 日常升级运行 `npx skills update -g -y`；新增启用项或迁移来源运行 `scripts/setup-skills.sh --update`。`dotfiles update` 只应用设备步骤，不强制刷新已完成项。
 - 新设备按安装指南运行 `scripts/dotfiles.sh init`；已有设备拉取后运行 `status` 和 `update`。

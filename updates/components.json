@@ -32,5 +32,6 @@
   "20261203-001-gemini-shared-instructions": "agents",
   "20261203-002-gemini-shared-skills-and-rules": "agents",
   "20261204-001-tinycast": "tinycast",
-  "20261205-001-herdr-default-layout": "herdr"
+  "20261205-001-herdr-default-layout": "herdr",
+  "20270101-001-prompt-engineering-skill": "agents"
 }
