@@ -8,19 +8,18 @@
 
 ```bash
 cd ~/code/dotfiles
-brew install stow
-stow --no-folding -t ~ zsh git config ssh claude codex gemini klaude
+# After bootstrap and shell setup:
+scripts/dotfiles.sh init
 ```
 
-已有同名普通文件时先按 setup guide 备份和处理冲突，不要直接覆盖。Claude 的 `settings.json` 从
-`templates/claude-settings.json` 合并；不会通过 Stow 替换登录状态或权限设置。
+已有设备运行 `scripts/dotfiles.sh check`，确认后运行 `scripts/dotfiles.sh update`。普通 `~/.zshrc` 只加载共享核心并保留本机扩展。
 
 ## 目录结构
 
 ```
 dotfiles/
   Brewfile                  # Homebrew 包声明
-  zsh/                      # .zshrc、别名、函数
+  zsh/                      # 共享核心、别名、函数
   git/                      # .gitconfig（含条件 include）
   config/.config/           # rex、ghostty、jj、karabiner、ripgrep、zed 等
   ssh/                      # SSH 配置

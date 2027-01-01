@@ -6,9 +6,13 @@ export ZSH="${ZSH:-$HOME/.oh-my-zsh}"
 
 if [[ ! -d "$ZSH" ]]; then
   echo ">>> 正在安装 oh-my-zsh ..."
+  if [[ ! -e "$HOME/.zshrc" && ! -L "$HOME/.zshrc" ]]; then
+    (set -o noclobber; printf '%s\n' 'source "$HOME/.config/zsh/dotfiles.zsh"' > "$HOME/.zshrc")
+  fi
   export RUNZSH=no
   export CHSH=no
-  sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+  KEEP_ZSHRC=yes ZDOTDIR="$HOME" \
+    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 else
   echo ">>> 已安装 oh-my-zsh，跳过"
 fi
@@ -35,4 +39,4 @@ DOTFILES="$(cd "$(dirname "$0")/.." && pwd)"
 echo ">>> 正在从 dotfiles 链接 jj.zsh-theme"
 ln -sf "$DOTFILES/omz-custom/themes/jj.zsh-theme" "$ZSH_CUSTOM/themes/jj.zsh-theme"
 
-echo ">>> 完成。请重启 shell，或执行：source ~/.zshrc"
+echo ">>> 完成。运行 scripts/dotfiles.sh init 后再启动新 shell。"

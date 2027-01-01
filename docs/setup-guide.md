@@ -6,7 +6,7 @@
 - 日常检查只调用未登记步骤的 `check`；已登记且正文哈希未变的步骤显示“已登记（未复查）”，不反复检查字体等偏好。所有已登记步骤仍校验正文哈希，`update/init` 继续按原流程检查和应用配置。
 - 全量检查独立检查技能本地来源、入口和旧 SHA ref，并对现有 Stow 包运行 `stow --simulate --verbose=1 --no-folding`；遵守 Stow 默认、全局和包内忽略规则，识别已有目录折叠链接。技能检查不联网确认最新版；Stow 预演列出待建链接或冲突，缺少 GNU Stow 会报错。
 - 普通文件或错误链接先比较、合并并备份，目录链接先确认归属；检查命令不会覆盖内容、安装技能或创建本机状态。
-- 单独检查或更新：`scripts/dotfiles.sh status --component herdr`、`scripts/dotfiles.sh update --component herdr`；可选 `agents`（共享指令与技能）、`karabiner`、`codexbar`、`herdr`、`tinycast`、`rex`，可重复指定 `--component`。
+- 单独检查或更新：`scripts/dotfiles.sh status --component rex`、`scripts/dotfiles.sh update --component rex`；可选 `agents`（共享指令与技能）、`karabiner`、`codexbar`、`herdr`、`tinycast`、`rex`、`zsh`，可重复指定 `--component`。
 - 不指定组件仍全量运行；`init` 不支持组件筛选。各组件共用本机记录 `~/.local/state/dotfiles/updates.json`，不入库。
 - 组件检查仅检查所选组件的未登记步骤，选中 `agents` 时也检查技能；组件模式跳过 Stow 只读预演，检查全部链接请运行不带 `--component` 的 `status/check`。
 - `status/check` 保留原退出语义：发现待办或冲突仍可返回 0；读取、验证或执行检查失败时非零退出，需同时查看输出。
@@ -83,7 +83,7 @@ cd ~/code/dotfiles && klaude
 > export HOMEBREW_AUTO_UPDATE_SECS=86400
 > ```
 >
-> 这些变量已写在 `zsh/.zshrc` 中，Phase 3 stow 后永久生效。
+> 这些变量已写在 `zsh/.config/zsh/dotfiles.zsh` 中，Phase 3 stow 后永久生效。
 
 ```bash
 brew bundle --file=~/code/dotfiles/Brewfile
@@ -128,7 +128,8 @@ scripts/dotfiles.sh init
 ```
 
 这会创建以下符号链接：
-- `~/.zshrc` -> `dotfiles/zsh/.zshrc`
+- `~/.config/zsh/dotfiles.zsh` -> `dotfiles/zsh/.config/zsh/dotfiles.zsh`
+- `~/.config/rex/init.lua` -> `dotfiles/config/.config/rex/init.lua`
 - `~/.zsh_aliases` -> `dotfiles/zsh/.zsh_aliases`（`gclone` 是 `gc1` 的别名）
 - `~/.gitconfig` -> `dotfiles/git/.gitconfig`
 - `~/.config/ghostty/config` -> `dotfiles/config/.config/ghostty/config`
@@ -154,19 +155,9 @@ scripts/dotfiles.sh init
 
 `config` 包通过 `config/.stow-local-ignore` 忽略 `.DS_Store`。
 
-若 Stow 提示现有文件冲突，先比较内容，不要直接使用 `--adopt`。本机的 `.zshrc` 和 Klaude YAML
-可能是普通文件；合并需要保留的差异后，可先备份这些文件再重跑 Stow：
+`~/.zshrc` 是本机普通文件，首行 `source "$HOME/.config/zsh/dotfiles.zsh"`。安装器追加内容只留本机。已有设备运行 `scripts/dotfiles.sh update --component zsh`；若提示个人文件冲突，先备份，再保留加载行和本机专用段落，避免重复加载旧核心。
 
-```bash
-backup_dir="$(mktemp -d "$HOME/.dotfiles-migration-backup.XXXXXXXX")"
-for file in .zshrc .klaude/klaude-config.yaml; do
-  if [ -e "$HOME/$file" ] && [ ! -L "$HOME/$file" ]; then
-    mkdir -p "$backup_dir/$(dirname "$file")"
-    mv "$HOME/$file" "$backup_dir/$file"
-  fi
-done
-stow --no-folding -t ~ zsh git config ssh claude codex gemini klaude
-```
+其他 Stow 冲突先比较、合并并备份，不要直接使用 `--adopt`。处理完执行 `stow --no-folding -t ~ zsh git config ssh claude codex gemini klaude`。
 
 `Klaude`、Codex 与 Gemini（Antigravity）共用 `codex/.codex/AGENTS.md`；只修改这一份指令。已有设备运行 `scripts/dotfiles.sh update --component agents`，将指向仓库旧路径的 `~/.claude/CLAUDE.md` 链接移到备份目录，保留个人文件。`gemini` Stow 包维护 `AGENTS.md` 与 `config/rules/lark-whiteboard-style.md`，不接管认证、模型或其他本机状态。若 `~/.codex/AGENTS.md`、`~/.gemini/AGENTS.md` 或 `~/.gemini/config/AGENTS.md` 已是普通文件，先比较并合并需要保留的内容，再移走原文件，运行对应的 `stow --no-folding -t ~ codex gemini`；不要强制覆盖。
 
@@ -223,7 +214,7 @@ scripts/dotfiles.sh update --component herdr
 Ghostty 配置脚本同时处理 macOS 入口的 `config` 和新版 `config.ghostty`；若已有 XDG `config.ghostty`，
 也会先备份再链接到仓库配置，避免另一份配置覆盖字体和主题。
 
-`~/.zshrc` 会在远端缺少 `xterm-ghostty` terminfo 时自动退回 `TERM=xterm-256color`。
+Zsh 共享核心会在远端缺少 `xterm-ghostty` terminfo 时自动退回 `TERM=xterm-256color`。
 
 Karabiner：Caps Lock → 左 Command、左 Command → 左 Control、左 Control → Caps Lock。宁芝 82EC-S（VID 1155、PID 20783）在键盘内置此映射，由 Karabiner 接管；平时不再重复映射，Steam 或星露谷物语（含 SMAPI）位于前台时反向还原三个键。其他键盘在这些应用中停用上述映射。
 

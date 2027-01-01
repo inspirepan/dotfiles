@@ -35,5 +35,6 @@
   "20261205-001-herdr-default-layout": "herdr",
   "20270101-001-prompt-engineering-skill": "agents",
   "20270101-002-agents-instructions": "agents",
-  "20270101-003-rex-config": "rex"
+  "20270101-003-rex-config": "rex",
+  "20270101-004-zsh-core": "zsh"
 }

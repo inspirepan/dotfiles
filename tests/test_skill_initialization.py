@@ -30,6 +30,7 @@ class InitializationTests(unittest.TestCase):
             for package in ['zsh', 'git', 'config', 'ssh', 'claude', 'codex', 'gemini', 'klaude']:
                 (repo / package).mkdir()
             shutil.copytree(ROOT / 'config/.config/herdr-app', repo / 'config/.config/herdr-app')
+            shutil.copytree(ROOT / 'zsh/.config', repo / 'zsh/.config')
             rex_source = repo / 'config/.config/rex/init.lua'
             rex_source.parent.mkdir(parents=True)
             shutil.copyfile(ROOT / 'config/.config/rex/init.lua', rex_source)

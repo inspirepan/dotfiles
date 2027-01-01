@@ -3,7 +3,7 @@ if [[ "$TERM" == "xterm-ghostty" ]] && ! infocmp "$TERM" >/dev/null 2>&1; then
   export TERM=xterm-256color
 fi
 
-# ZSH 选项
+# Shell options
 setopt AUTO_CD
 setopt CORRECT
 setopt INTERACTIVE_COMMENTS
@@ -22,7 +22,7 @@ ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
 plugins=(git zsh-autosuggestions zsh-syntax-highlighting globalias)
 source $ZSH/oh-my-zsh.sh
 
-# 终端标题（省略 username@host 前缀）
+# Terminal titles without the username@host prefix
 ZSH_THEME_TERM_TITLE_IDLE="%~"
 ZSH_THEME_TERM_TAB_TITLE_IDLE="%15<..<%~%<<"
 
@@ -30,6 +30,7 @@ ZSH_THEME_TERM_TAB_TITLE_IDLE="%15<..<%~%<<"
 typeset -U path
 export GOPATH="$HOME/go"
 path=(
+  $HOME/.opencode/bin
   /opt/homebrew/opt/ruby/bin
   $HOME/.local/bin
   $HOME/.cargo/bin
@@ -38,7 +39,7 @@ path=(
   $path
 )
 
-# Homebrew 镜像（加速国内 update / install，避免每次走官方 formulae.brew.sh）
+# Homebrew mirrors
 export HOMEBREW_API_DOMAIN="https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles/api"
 export HOMEBREW_BOTTLE_DOMAIN="https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles"
 export HOMEBREW_AUTO_UPDATE_SECS=86400
@@ -55,33 +56,17 @@ export VISUAL="$EDITOR"
 # BAT
 export BAT_THEME=ansi
 
-# 别名和函数
-source ~/.zsh_aliases
+# Aliases and functions
+[[ -r ~/.zsh_aliases ]] && source ~/.zsh_aliases
 
-# 密钥（token、API key，不会被 dotfiles 跟踪）
+# Local secrets
 [[ -f ~/.zshenv.secret ]] && source ~/.zshenv.secret
 
 # try
 eval "$(ruby ~/.local/try.rb init ~/code/try)"
 
-# bun 补全
+# bun completions
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
-# Optional Otty integration, enabled only inside Otty.
-if [[ -n "$OTTY_SHELL_INTEGRATION" && -r "$OTTY_SHELL_INTEGRATION/otty-integration.zsh" ]]; then
-  source "$OTTY_SHELL_INTEGRATION/otty-integration.zsh"
-fi
-
-# Anthropic
-export DISABLE_TELEMETRY=1
-
-# ripgrep 配置
+# ripgrep config
 export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"
-
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:$HOME/.lmstudio/bin"
-# End of LM Studio CLI section
-
-
-# opencode
-export PATH=/Users/dev/.opencode/bin:$PATH

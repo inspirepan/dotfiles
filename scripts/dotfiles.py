@@ -44,6 +44,7 @@ def steps(repository):
 
 
 def execute(repository, home, mode, components=(), verbose=False):
+    repository, home = repository.resolve(), home.resolve()
     readonly = mode in ("status", "check")
     if verbose and not readonly:
         raise ValueError("--verbose 仅支持 status/check")
