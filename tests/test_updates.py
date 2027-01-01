@@ -11,6 +11,12 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+AGENTS_INSTRUCTIONS = '20270101-002-agents-instructions'
+RETIRED_INSTRUCTIONS = (
+    '20261024-001-shared-agent-instructions',
+    '20261113-001-response-style',
+    '20261203-001-gemini-shared-instructions',
+)
 
 def module(path, name):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -452,6 +458,76 @@ class UpdateTests(unittest.TestCase):
             gemini_shared.apply(self.repo, self.home)
         self.assertEqual(target.read_text(), 'personal')
         self.assertFalse((self.home / '.gemini/AGENTS.md').exists())
+
+    def agents_instruction_sources(self):
+        codex = self.repo / 'codex/.codex/AGENTS.md'
+        codex.parent.mkdir(parents=True)
+        codex.write_text('shared instructions\n')
+        sources = {
+            '.codex/AGENTS.md': codex,
+            '.gemini/AGENTS.md': self.repo / 'gemini/.gemini/AGENTS.md',
+            '.gemini/config/AGENTS.md': self.repo / 'gemini/.gemini/config/AGENTS.md',
+        }
+        for path in (sources['.gemini/AGENTS.md'], sources['.gemini/config/AGENTS.md']):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.symlink_to(os.path.relpath(codex, path.parent))
+        return sources
+
+    def test_agents_instructions_retire_legacy_steps_and_back_up_managed_claude_link(self):
+        sources = self.agents_instruction_sources()
+        for relative, source in sources.items():
+            entry = self.home / relative
+            entry.parent.mkdir(parents=True, exist_ok=True)
+            entry.symlink_to(os.path.relpath(source, entry.parent))
+        claude = self.home / '.claude/CLAUDE.md'
+        claude.parent.mkdir()
+        legacy_source = self.repo / 'claude/.claude/CLAUDE.md'
+        legacy_target = Path(os.path.relpath(legacy_source, claude.parent))
+        claude.symlink_to(legacy_target)
+        self.assertFalse(claude.exists())
+        for identifier in (*RETIRED_INSTRUCTIONS, AGENTS_INSTRUCTIONS):
+            name = f'{identifier}.py'
+            shutil.copyfile(ROOT / 'updates' / name, self.repo / 'updates' / name)
+
+        output = self.run_updates()
+
+        for identifier in RETIRED_INSTRUCTIONS:
+            self.assertIn(f'已由后续步骤取代：{identifier}', output)
+        state_dir = self.home / '.local/state/dotfiles'
+        state = json.loads((state_dir / 'updates.json').read_text())
+        self.assertEqual(set(state['completed']), {AGENTS_INSTRUCTIONS})
+        self.assertFalse(os.path.lexists(claude))
+        for relative, source in sources.items():
+            entry = self.home / relative
+            self.assertTrue(entry.is_symlink())
+            self.assertEqual(entry.readlink(), Path(os.path.relpath(source, entry.parent)))
+            self.assertTrue(entry.samefile(sources['.codex/AGENTS.md']))
+        backups = list((state_dir / 'backups').rglob('CLAUDE.md'))
+        self.assertEqual(len(backups), 1)
+        self.assertTrue(backups[0].is_symlink())
+        self.assertEqual(backups[0].readlink(), legacy_target)
+        self.run_updates()
+        self.assertFalse(os.path.lexists(claude))
+        self.assertEqual(list((state_dir / 'backups').rglob('CLAUDE.md')), backups)
+
+    def test_agents_instructions_leave_personal_claude_file_in_place(self):
+        sources = self.agents_instruction_sources()
+        step = module(ROOT / f'updates/{AGENTS_INSTRUCTIONS}.py', 'agents_instructions')
+        claude = self.home / '.claude/CLAUDE.md'
+        claude.parent.mkdir()
+        claude.write_text('personal instructions\n')
+        self.assertFalse(step.check(self.repo, self.home))
+
+        step.apply(self.repo, self.home)
+
+        self.assertTrue(step.check(self.repo, self.home))
+        self.assertFalse(claude.is_symlink())
+        self.assertEqual(claude.read_text(), 'personal instructions\n')
+        self.assertFalse((self.home / '.local/state/dotfiles/backups').exists())
+        for relative in sources:
+            entry = self.home / relative
+            self.assertTrue(entry.is_symlink())
+            self.assertTrue(entry.samefile(sources['.codex/AGENTS.md']))
 
     def gemini_rule_source(self):
         source = self.repo / 'gemini/.gemini/config/rules/lark-whiteboard-style.md'

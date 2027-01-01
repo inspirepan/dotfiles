@@ -151,10 +151,9 @@ scripts/dotfiles.sh init
 - `~/.config/git/ignore` -> `dotfiles/config/.config/git/ignore`
 - `~/.ssh/config` -> `dotfiles/ssh/.ssh/config`
 - `~/.claude/statusline.sh` -> `dotfiles/claude/.claude/statusline.sh`
-- `~/.claude/CLAUDE.md` -> `dotfiles/claude/.claude/CLAUDE.md`
-- `~/.codex/AGENTS.md` -> `dotfiles/codex/.codex/AGENTS.md` -> `dotfiles/claude/.claude/CLAUDE.md`
-- `~/.gemini/AGENTS.md` -> `dotfiles/gemini/.gemini/AGENTS.md` -> `dotfiles/claude/.claude/CLAUDE.md`
-- `~/.gemini/config/AGENTS.md` -> `dotfiles/gemini/.gemini/config/AGENTS.md` -> `dotfiles/claude/.claude/CLAUDE.md`
+- `~/.codex/AGENTS.md` -> `dotfiles/codex/.codex/AGENTS.md`
+- `~/.gemini/AGENTS.md` -> `dotfiles/gemini/.gemini/AGENTS.md` -> `dotfiles/codex/.codex/AGENTS.md`
+- `~/.gemini/config/AGENTS.md` -> `dotfiles/gemini/.gemini/config/AGENTS.md` -> `dotfiles/codex/.codex/AGENTS.md`
 - `~/.gemini/config/rules/lark-whiteboard-style.md` -> `dotfiles/gemini/.gemini/config/rules/lark-whiteboard-style.md`
 - `~/.klaude/klaude-config.yaml` -> `dotfiles/klaude/.klaude/klaude-config.yaml`
 
@@ -174,7 +173,7 @@ done
 stow --no-folding -t ~ zsh git config ssh claude codex gemini klaude
 ```
 
-Claude Code、Codex 与 Gemini（Antigravity）共用 `claude/.claude/CLAUDE.md`；只修改这一份指令。`codex` Stow 包只维护 `AGENTS.md` 链接，`gemini` Stow 包维护 `AGENTS.md` 与 `config/rules/lark-whiteboard-style.md`，不接管认证、模型或其他本机状态。若 `~/.codex/AGENTS.md`、`~/.gemini/AGENTS.md` 或 `~/.gemini/config/AGENTS.md` 已是普通文件，先比较并合并需要保留的内容，再移走原文件，运行对应的 `stow --no-folding -t ~ codex gemini`；不要强制覆盖。
+`Klaude`、Codex 与 Gemini（Antigravity）共用 `codex/.codex/AGENTS.md`；只修改这一份指令。已有设备运行 `scripts/dotfiles.sh update --component agents`，将指向仓库旧路径的 `~/.claude/CLAUDE.md` 链接移到备份目录，保留个人文件。`gemini` Stow 包维护 `AGENTS.md` 与 `config/rules/lark-whiteboard-style.md`，不接管认证、模型或其他本机状态。若 `~/.codex/AGENTS.md`、`~/.gemini/AGENTS.md` 或 `~/.gemini/config/AGENTS.md` 已是普通文件，先比较并合并需要保留的内容，再移走原文件，运行对应的 `stow --no-folding -t ~ codex gemini`；不要强制覆盖。
 
 Claude Code 的 `settings.json` 不入库（会被频繁改写）；Phase 4 从无凭证模板合并 statusline、模型和插件偏好。
 Klaude YAML 仅保存模型选择与 provider 开关，禁止加入明文凭证。`/model` 修改可能同步到仓库，提交前检查差异。

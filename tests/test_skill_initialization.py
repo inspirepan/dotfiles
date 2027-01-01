@@ -37,18 +37,19 @@ class InitializationTests(unittest.TestCase):
             karabiner = repo / 'config/.config/karabiner/karabiner.json'
             karabiner.parent.mkdir(parents=True)
             shutil.copyfile(ROOT / 'config/.config/karabiner/karabiner.json', karabiner)
-            shared = repo / 'claude/.claude/CLAUDE.md'
-            shared.parent.mkdir()
-            shared.write_text('instructions')
             codex = repo / 'codex/.codex/AGENTS.md'
             codex.parent.mkdir()
-            codex.symlink_to('../../claude/.claude/CLAUDE.md')
+            shutil.copyfile(ROOT / 'codex/.codex/AGENTS.md', codex, follow_symlinks=False)
+            self.assertFalse(codex.is_symlink())
             gemini_root = repo / 'gemini/.gemini/AGENTS.md'
             gemini_root.parent.mkdir()
-            gemini_root.symlink_to('../../claude/.claude/CLAUDE.md')
+            shutil.copyfile(ROOT / 'gemini/.gemini/AGENTS.md', gemini_root, follow_symlinks=False)
             gemini_config = repo / 'gemini/.gemini/config/AGENTS.md'
             gemini_config.parent.mkdir()
-            gemini_config.symlink_to('../../../claude/.claude/CLAUDE.md')
+            shutil.copyfile(ROOT / 'gemini/.gemini/config/AGENTS.md', gemini_config, follow_symlinks=False)
+            for entry in (gemini_root, gemini_config):
+                self.assertTrue(entry.is_symlink())
+                self.assertTrue(entry.samefile(codex))
             gemini_rule = repo / 'gemini/.gemini/config/rules/lark-whiteboard-style.md'
             gemini_rule.parent.mkdir()
             gemini_rule.write_text('whiteboard rules')
@@ -147,9 +148,11 @@ class InitializationTests(unittest.TestCase):
             self.assertTrue(retired.isdisjoint(state['completed']))
             self.assertEqual(set(calls), {s['repository'] for s in sources})
             self.assertEqual({p.name for p in (home / '.agents/skills').iterdir()}, names)
-            self.assertTrue((home / '.claude/CLAUDE.md').samefile(home / '.codex/AGENTS.md'))
-            self.assertTrue((home / '.claude/CLAUDE.md').samefile(home / '.gemini/AGENTS.md'))
-            self.assertTrue((home / '.claude/CLAUDE.md').samefile(home / '.gemini/config/AGENTS.md'))
+            self.assertFalse(os.path.lexists(home / '.claude/CLAUDE.md'))
+            for relative in ('.codex/AGENTS.md', '.gemini/AGENTS.md', '.gemini/config/AGENTS.md'):
+                entry = home / relative
+                self.assertTrue(entry.is_symlink())
+                self.assertTrue(entry.samefile(codex))
             self.assertTrue((home / '.gemini/config/skills').is_symlink())
             self.assertTrue((home / '.gemini/config/skills').samefile(home / '.agents/skills'))
             self.assertTrue((home / '.gemini/config/rules/lark-whiteboard-style.md').samefile(gemini_rule))
