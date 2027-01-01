@@ -89,6 +89,8 @@ cd ~/code/dotfiles && klaude
 brew bundle --file=~/code/dotfiles/Brewfile
 ```
 
+Brewfile 包含 OpenCode、`codex`、`antigravity-cli`（`agy`）、Antigravity、`t3-code@nightly` 和 `rex-app`（Superlogical Rex）。已有设备只补缺项，保留已有手动安装，不要直接覆盖同名应用。
+
 其中也会安装 `fzf` 和 `neovim`，供 `fb` 做上下键交互选文件并直接进入只读查看；还会安装
 `poppler`（PDF 查看 / 渲染）和 `mole`，以及菜单栏用量查看工具 CodexBar（`codexbar`）。已有设备运行 `scripts/dotfiles.sh update` 补装 CodexBar。
 
@@ -268,8 +270,9 @@ npm i -g agent-browser
 npm i -g wrangler
 npm i -g pptxgenjs
 
-# 首次安装 agent-browser 后执行一次，下载 Chrome for Testing
-agent-browser install
+agent-browser doctor --offline --quick
+# Only if no compatible browser is available:
+# agent-browser install
 ```
 
 ### Klaude 与 Claude Code

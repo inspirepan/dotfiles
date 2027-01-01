@@ -32,6 +32,11 @@ brew "trash"                 # 安全删除
 brew "git-delta"             # 更好的 diff
 brew "glow"                  # 终端 Markdown 渲染
 
+# --- Agent 工具 ---
+brew "opencode"
+cask "antigravity-cli"       # Google 的 agy 命令
+cask "codex"                 # OpenAI Codex CLI
+
 # --- 语言与运行时 ---
 brew "go"
 brew "node"
@@ -47,9 +52,12 @@ brew "mole"                  # macOS maintenance
 
 # --- Cask：应用 ---
 cask "ghostty"
+cask "rex-app"               # Superlogical Rex（不是 rex 公式）
 cask "google-chrome"
 cask "visual-studio-code"
 cask "zed"
+cask "antigravity"           # Google Antigravity 桌面应用
+cask "t3-code@nightly"
 cask "notion"
 cask "tinycast" if OS.mac? && Hardware::CPU.arm? && MacOS.version >= :tahoe
 cask "mos"
