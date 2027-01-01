@@ -1,36 +1,46 @@
 main_model:
-- gpt-6.2-sol:max@chatgpt
+  - gpt-6.3-astra@chatgpt
+  - deepseek-flash:max@opencode-go
+  - gpt-6.2-sol:high@chatgpt
+  - gpt-6.2-sol:max@chatgpt
+model_efforts:
+  gpt-6.2-astra@chatgpt: xhigh
+  deepseek-flash@opencode-go: max
+  gpt-6.3-astra@chatgpt: medium
 fast_model:
-- gpt-6-luna@chatgpt
+  - gpt-6-luna@chatgpt
 sub_agent_models:
-  finder: gpt-6.2-sol@chatgpt
-  code-reviewer: gpt-6.2-sol:max@chatgpt
+  finder: gpt-6.1-terra@chatgpt
+  code-reviewer: gpt-6.2-sol:high@chatgpt
+  general-purpose: gpt-6.2-sol@chatgpt
 web_search:
   providers:
-  - provider: parallel
-    api_key: ${PARALLEL_API_KEY}
-  - provider: exa
-    api_key: ${EXA_API_KEY}
-  - provider: brave
-    api_key: ${BRAVE_API_KEY}
-  - provider: deepseek
-    api_key: ${DEEPSEEK_API_KEY}
-    base_url: https://api.deepseek.com
+    -
+      provider: parallel
+      api_key: "${PARALLEL_API_KEY}"
+    -
+      provider: exa
+      api_key: "${EXA_API_KEY}"
+    -
+      provider: brave
+      api_key: "${BRAVE_API_KEY}"
+    -
+      provider: deepseek
+      api_key: "${DEEPSEEK_API_KEY}"
+      base_url: https://api.deepseek.com
 provider_list:
-- provider_name: openrouter
-  disabled: true
-- provider_name: openai
-  disabled: true
-- provider_name: chatgpt
-  disabled: false
-- provider_name: deepseek
-  disabled: true
-- provider_name: opencode-go
-  disabled: false
-- provider_name: iformless
-  protocol: anthropic
-  base_url: https://ai-gateway.iformless-ai.com
-  api_key: ${IFORMLESS_GATEWAY_API_KEY}
-  model_list:
-  - model_id: claude-fable-5.2-model-group
-    model_name: fable-5.2
+  -
+    provider_name: openrouter
+    disabled: true
+  -
+    provider_name: openai
+    disabled: true
+  -
+    provider_name: chatgpt
+    disabled: false
+  -
+    provider_name: deepseek
+    disabled: true
+  -
+    provider_name: opencode-go
+    disabled: false

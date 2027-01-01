@@ -61,19 +61,12 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 uv tool install klaude-code
 ```
 
-9. 创建 `~/.zshenv.secret`，写入 API key：
-
-```bash
-export YOUTU_API_KEY="..."
-```
-
-这是当前 Klaude 主模型所需的密钥，文件不入库。首次 Stow 前 `.zshrc` 尚未加载它，启动前需显式 source。
+9. 运行 `klaude auth login`，按提示登录 ChatGPT。认证文件仅保存在本机。
 
 10. 启动 agent：
 
 ```bash
-source ~/.zshenv.secret
-cd ~/code/dotfiles && klaude --model gpt-6.1-sol@youtu-openai
+cd ~/code/dotfiles && klaude
 ```
 
 > 从此处开始，告诉 klaude "按 docs/setup-guide.md 从 Phase 1 开始执行"。
@@ -382,10 +375,11 @@ npx skills update -g -y
 
 ## Phase 7：密钥（补充）
 
-在 `~/.zshenv.secret` 中补充其余 API key（`YOUTU_API_KEY` 已在 Phase 0 设置）：
+在 `~/.zshenv.secret` 中补充其余 API key（只设置需要的项目）：
 
 ```bash
 export OPENCODE_API_KEY="..."
+export YOUTU_API_KEY="..."  # Optional: image-gen
 # ... 其他密钥
 ```
 
