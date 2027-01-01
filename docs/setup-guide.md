@@ -155,6 +155,8 @@ scripts/dotfiles.sh init
 
 `~/.zshrc` 是本机普通文件，首行 `source "$HOME/.config/zsh/dotfiles.zsh"`。安装器追加内容只留本机。已有设备运行 `scripts/dotfiles.sh update --component zsh`；若提示个人文件冲突，先备份，再保留加载行和本机专用段落，避免重复加载旧核心。
 
+`zsh` 更新会先备份再移除 Otty 安装器或旧迁移步骤写入的已知启动块。自定义内容保留。
+
 其他 Stow 冲突先比较、合并并备份，不要直接使用 `--adopt`。处理完执行 `stow --no-folding -t ~ zsh git config ssh codex gemini klaude`。
 
 `Klaude`、Codex 与 Gemini（Antigravity）共用 `codex/.codex/AGENTS.md`；只修改这一份指令。已有设备运行 `scripts/dotfiles.sh update --component agents`，将指向仓库旧路径的 `~/.claude/CLAUDE.md` 链接移到备份目录，保留个人文件。`gemini` Stow 包维护 `AGENTS.md` 与 `config/rules/lark-whiteboard-style.md`，不接管认证、模型或其他本机状态。若 `~/.codex/AGENTS.md`、`~/.gemini/AGENTS.md` 或 `~/.gemini/config/AGENTS.md` 已是普通文件，先比较并合并需要保留的内容，再移走原文件，运行对应的 `stow --no-folding -t ~ codex gemini`；不要强制覆盖。

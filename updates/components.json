@@ -39,5 +39,6 @@
   "20270101-004-zsh-core": "zsh",
   "20270101-005-retire-herdr": "herdr",
   "20270101-006-rex-terminal": "rex",
-  "20270101-007-retire-claude": "agents"
+  "20270101-007-retire-claude": "agents",
+  "20270101-008-remove-otty": "zsh"
 }

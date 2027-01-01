@@ -1,6 +1,7 @@
 import importlib.util
 import os
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import tempfile
@@ -69,6 +70,25 @@ class ZshCoreTests(unittest.TestCase):
         self.assertEqual(self.startup.read_text(), step.LOADER + "\n" + step.LEGACY_OTTY)
         backup, = self.backups.glob("zsh-*/.zshrc")
         self.assertEqual(backup.readlink(), target)
+
+    def test_remove_otty_backs_up_both_known_blocks_and_preserves_other_lines(self):
+        cleanup = runpy.run_path(str(ROOT / 'updates/20270101-008-remove-otty.py'))
+        for block in (step.LEGACY_OTTY.lstrip(), cleanup['INSTALLER']):
+            original = step.LOADER + '\n' + block + 'export PERSONAL=1\n'
+            self.startup.write_text(original)
+            self.assertFalse(cleanup['check'](self.repo, self.home))
+            cleanup['apply'](self.repo, self.home)
+            self.assertEqual(self.startup.read_text(), step.LOADER + '\nexport PERSONAL=1\n')
+            self.assertTrue(cleanup['check'](self.repo, self.home))
+            self.assertIn(original, [p.read_text() for p in self.backups.glob('otty-zshrc-*/.zshrc')])
+
+    def test_custom_otty_block_is_not_removed(self):
+        cleanup = runpy.run_path(str(ROOT / 'updates/20270101-008-remove-otty.py'))
+        personal = cleanup['INSTALLER'].replace('  . ', '  echo ')
+        self.startup.write_text(personal)
+        cleanup['apply'](self.repo, self.home)
+        self.assertEqual(self.startup.read_text(), personal)
+        self.assertFalse(self.backups.exists())
 
     def test_local_loader_and_personal_additions_are_left_untouched(self):
         original = f"{step.LOADER}\n\nalias mine='my-local-tool'\n"
